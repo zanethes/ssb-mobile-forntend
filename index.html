@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script src="config.js"></script>
 <meta charset="utf-8">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>SSB MOBILE</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
@@ -570,7 +572,8 @@ function showLogin(msg) {
     (msg ? '<div class="note w">' + esc(msg) + '</div>' : '') +
     '<div class="fg"><label>ID Karyawan</label><input class="in" name="username" autocapitalize="characters" autocomplete="username" required></div>' +
     pwField('Password / PIN', 'password', 'autocomplete="current-password" required') +
-    '<button class="btn or block" type="submit">MASUK</button></form></div>';
+    '<button class="btn or block" type="submit">MASUK</button><div style="text-align:center;margin-top:12px"><a href="javascript:void(0)" id="forgot" style="color:var(--navy);font-weight:600;font-size:13px">Lupa password?</a></div></form></div>';
+  $('#forgot').onclick = function () { resetModal($('#lf [name=username]').value); };
   $('#lf').onsubmit = function (e) {
     e.preventDefault();
     var b = e.target.querySelector('button'); b.disabled = true;
@@ -606,8 +609,8 @@ function empShell() {
 var ADM_TABS = [['dash', 'Dashboard', 'chart'], ['emp', 'Data Karyawan', 'users'], ['att', 'Absensi', 'clip'], ['ot', 'Lembur & SPL', 'clock'], ['leave', 'Izin / Sakit', 'doc'], ['rep', 'Laporan Bulanan', 'file'], ['pay', 'Payroll', 'money'], ['grade', 'Gaji per Unit Kerja', 'layers'], ['loc', 'Unit Kerja', 'pin'], ['shift', 'Shift Kerja', 'stack'], ['hol', 'Hari Libur', 'cal'], ['set', 'Pengaturan', 'gear'], ['audit', 'Audit Log', 'shield'], ['staff', 'Akun Staff', 'key'], ['prof', 'Profil', 'user']];
 // can() = boleh MENGEDIT (Admin). Direktur hanya melihat; server tetap menolak aksi tulis.
 function can() { var p = (S.me && S.me.perms) || []; return p.indexOf('edit') >= 0; }
-var WRITE_ACTS = ['locBulk', 'attManual', 'attFix', 'attVoid', 'otAccept', 'otReject', 'otVoid', 'empNew', 'empImport', 'empEdit', 'empToggle', 'empReset', 'locNew', 'locEdit', 'locDel', 'shiftToggle', 'shiftNew', 'shiftEdit', 'shiftDel', 'holNew', 'holDel', 'gradeNew', 'gradeEdit', 'gradeDel', 'payGen', 'payAdj', 'tierAdd', 'tierDel', 'staffNew', 'staffEdit', 'staffReset', 'staffToggle', 'leaveNew', 'leaveVoid', 'kopOpen', 'kopClear'];
-var WRITE_CALLS = ['locationBulkCoords', 'employeeSave', 'employeeToggle', 'employeeReset', 'employeeImport', 'attendanceCorrect', 'attendanceVoid', 'overtimeVoid', 'overtimeDecide', 'locationSave', 'locationDelete', 'shiftSave', 'shiftDelete', 'settingsSave', 'holidaySave', 'holidayDelete', 'gradeSave', 'gradeDelete', 'payrollGenerate', 'adjustmentSave', 'adjustmentDelete', 'staffSave', 'staffToggle', 'staffReset', 'leaveSave', 'leaveVoid', 'koperasiImport', 'koperasiClear'];
+var WRITE_ACTS = ['locBulk', 'attManual', 'attFix', 'attVoid', 'lateWaive', 'splAiTest', 'otAccept', 'otReject', 'otVoid', 'empNew', 'empImport', 'empEdit', 'empToggle', 'empReset', 'locNew', 'locEdit', 'locDel', 'shiftToggle', 'shiftNew', 'shiftEdit', 'shiftDel', 'holNew', 'holDel', 'gradeNew', 'gradeEdit', 'gradeDel', 'payGen', 'payAdj', 'tierAdd', 'tierDel', 'staffNew', 'staffEdit', 'staffReset', 'staffToggle', 'leaveNew', 'leaveVoid', 'kopOpen', 'kopClear'];
+var WRITE_CALLS = ['locationBulkCoords', 'employeeSave', 'employeeToggle', 'employeeReset', 'employeeImport', 'attendanceCorrect', 'attendanceVoid', 'attendanceLateWaive', 'splAiTest', 'overtimeVoid', 'overtimeDecide', 'locationSave', 'locationDelete', 'shiftSave', 'shiftDelete', 'settingsSave', 'holidaySave', 'holidayDelete', 'gradeSave', 'gradeDelete', 'payrollGenerate', 'adjustmentSave', 'adjustmentDelete', 'staffSave', 'staffToggle', 'staffReset', 'leaveSave', 'leaveVoid', 'koperasiImport', 'koperasiClear'];
 function applyReadOnlyMode() {
   var ro = S.me && S.me.role !== 'EMPLOYEE' && !can();
   document.body.classList.toggle('ro', !!ro);
@@ -785,13 +788,13 @@ PE.ot = function () {
     e.preventDefault();
     var f = $('#otFile').files[0], b = e.target.querySelector('button'); if (!f) return toast('Lampirkan file SPL.', 'err');
     if (f.size > S.me.settings.maxSplSizeBytes * (f.type === 'application/pdf' ? 1 : 6)) return toast('Ukuran file terlalu besar.', 'err');
-    b.disabled = true;
+    b.disabled = true; var bt = b.textContent; b.textContent = 'MEMBACA & MENYIMPAN SPL…';
     var prep = f.type.indexOf('image/') === 0 ? shrinkImage(f, 1800, 0.8).then(function (u) { return { name: f.name.replace(/\.\w+$/, '') + '.jpg', base64: u }; }) :
       readAsDataUrl(f).then(function (u) { return { name: f.name, base64: u }; });
     var fd = formData(e.target);
     prep.then(function (file) { return call('createOvertime', { date: fd.date, startTime: fd.startTime, endTime: fd.endTime, description: fd.description, file: file }); })
-      .then(function (r) { toast(r.message, r.late ? 'err' : 'ok'); e.target.reset(); $('#otd').value = today; rules(); })
-      .catch(function (er) { toast(er.message, 'err'); }).then(function () { b.disabled = false; });
+      .then(function (r) { toast(r.message, (r.late || r.double || r.aiLevel === 'MERAH' || r.aiLevel === 'KUNING') ? 'err' : 'ok'); e.target.reset(); $('#otd').value = today; rules(); })
+      .catch(function (er) { toast(er.message, 'err'); }).then(function () { b.disabled = false; b.textContent = bt; });
   };
 };
 
@@ -853,6 +856,7 @@ function loadHist() {
         '<div class="muted sm">Waktu lembur: ' + esc(r.startTime) + ' - ' + esc(r.endTime) + ' · tercatat ' + r.durationHours + ' jam' + (r.requestedHours > r.durationHours ? ' (diinput ' + r.requestedHours + ' jam, dibatasi maksimal)' : '') + '</div><div class="muted sm">Waktu input: ' + esc(fmtDateTime(r.createdAt)) + '</div><div class="sm">' + esc(r.description) + '</div>' +
         (r.lateSpl ? '<div class="note e" style="margin:6px 0 0">SPL diunggah melewati batas (' + esc(fmtDate(r.splDeadline)) + ').' + (r.status === 'MENUNGGU' ? ' Menunggu keputusan Admin; belum dihitung di gaji.' : (r.status === 'DITERIMA' ? ' Sudah DITERIMA Admin.' : ' DITOLAK Admin' + (r.decisionNote ? ': ' + esc(r.decisionNote) : '.'))) + '</div>' : '') +
         (r.isDouble && r.status === 'MENUNGGU' ? '<div class="note e" style="margin:6px 0 0">DOUBLE: ada lebih dari satu input di tanggal ini. Menunggu keputusan Admin; belum dihitung di gaji.</div>' : '') +
+        (r.splAiLevel === 'MERAH' && r.status === 'MENUNGGU' ? '<div class="note e" style="margin:6px 0 0">SPL tidak sesuai dengan data input (' + esc(r.splAiNote) + '). Menunggu keputusan Admin.</div>' : (r.splAiLevel === 'KUNING' ? '<div class="note w" style="margin:6px 0 0">SPL perlu diperiksa Admin: ' + esc(r.splAiNote) + '</div>' : '')) +
         (r.status === 'DIBATALKAN' ? '<div class="note" style="margin:6px 0 0">Dibatalkan Admin' + (r.voidReason ? ': ' + esc(r.voidReason) : '.') + '</div>' : '') +
         '<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-act="file" data-id="' + esc(r.splFileId) + '">Lihat SPL</button>' + (r.status !== 'DIBATALKAN' && r.status !== 'DITERIMA' ? '<span class="sp"></span><button class="btn ghost sm" style="color:var(--bad)" data-act="otCancelMine" data-id="' + esc(r.id) + '">Batalkan</button>' : '') + '</div></div>';
     }).join('') : '<div class="card muted" style="text-align:center">Belum ada data.</div>';
@@ -887,34 +891,278 @@ function avatarHtml(url, name, size) {
   return url ? '<img src="' + url + '" alt="" style="' + st + 'object-fit:cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(15,37,75,.2)">' :
     '<div style="' + st + 'display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f254b,#1e3a8a);color:#fff;font-weight:800;font-size:' + Math.round(size / 2.4) + 'px;box-shadow:0 4px 12px rgba(15,37,75,.2)">' + esc((name || '?').trim().charAt(0).toUpperCase()) + '</div>';
 }
+/* ---- Reset password lewat email ---- */
+function resetModal(prefill) {
+  var step2 = false;
+  modal({
+    title: 'Lupa Password', submit: 'Reset Password', cancel: 'Batal',
+    body: '<div class="note">Kode reset dikirim ke <b>email yang sudah terverifikasi</b> di profil Anda. Jika email belum terverifikasi, hubungi Admin untuk reset manual.</div>' +
+      '<div class="fg"><label>ID Karyawan</label><input class="in" name="username" autocapitalize="characters" value="' + esc(prefill || '') + '" required></div>' +
+      '<div style="margin-bottom:10px"><button type="button" class="btn ghost sm" id="rsSend">Kirim Kode ke Email</button> <span class="muted sm" id="rsMsg"></span></div>' +
+      '<div id="rsStep2" style="display:none"><div class="fg"><label>Kode 6 digit dari email</label><input class="in" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>' +
+      pwField('Password baru (min. 8 karakter)', 'newPassword', 'minlength="8" autocomplete="new-password"') +
+      pwField('Ulangi password baru', 'confirmPassword', 'minlength="8" autocomplete="new-password"') + '</div>',
+    onOpen: function (el, form) {
+      $('#rsSend', el).onclick = function () {
+        var u = form.elements.username.value.trim(); if (!u) return toast('Isi ID Karyawan dulu.', 'err');
+        var b = this; b.disabled = true;
+        call('passwordResetRequest', { username: u }).then(function (r) {
+          step2 = true; $('#rsStep2', el).style.display = ''; $('#rsMsg', el).textContent = ''; toast(r.message, 'ok'); form.elements.code.focus();
+        }).catch(function (e) { toast(e.message, 'err'); }).then(function () { setTimeout(function () { b.disabled = false; }, 15000); });
+      };
+    },
+    onSubmit: function (d) {
+      if (!step2) throw new Error('Klik "Kirim Kode ke Email" dulu.');
+      if (!/^\d{6}$/.test(String(d.code || '').trim())) throw new Error('Kode harus 6 digit.');
+      if (String(d.newPassword || '').length < 8) throw new Error('Password baru minimal 8 karakter.');
+      if (d.newPassword !== d.confirmPassword) throw new Error('Ulangi password baru tidak sama.');
+      return call('passwordResetConfirm', { username: d.username.trim(), code: d.code.trim(), newPassword: d.newPassword }).then(function (r) { toast(r.message, 'ok'); });
+    }
+  });
+}
+
+/* ---- Verifikasi email di profil ---- */
+function verifyEmailModal(onDone) {
+  var sent = false;
+  modal({
+    title: 'Verifikasi Email', submit: 'Verifikasi', cancel: 'Tutup',
+    body: '<div class="note">Kami kirim kode 6 digit ke <b>' + esc(S.me.profile.email) + '</b>. Cek juga folder Spam. Kode berlaku 10 menit.</div>' +
+      '<div style="margin-bottom:10px"><button type="button" class="btn ghost sm" id="evSend">Kirim Kode</button></div>' +
+      '<div class="fg"><label>Kode dari email</label><input class="in" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>',
+    onOpen: function (el) {
+      $('#evSend', el).onclick = function () {
+        var b = this; b.disabled = true;
+        call('emailVerifyStart', {}).then(function (r) { sent = true; toast(r.message, 'ok'); if (r.already) { S.me.profile.emailVerified = true; onDone(); } })
+          .catch(function (e) { toast(e.message, 'err'); }).then(function () { setTimeout(function () { b.disabled = false; }, 30000); });
+      };
+    },
+    onSubmit: function (d) {
+      if (!/^\d{6}$/.test(String(d.code || '').trim())) throw new Error('Kode harus 6 digit.');
+      return call('emailVerifyConfirm', { code: d.code.trim() }).then(function (r) { toast(r.message, 'ok'); S.me.profile = r.profile; onDone(); });
+    }
+  });
+}
+function emailStatusHtml(pr) {
+  if (!pr.email) return '<span class="muted sm">Isi email lalu simpan, kemudian verifikasi agar bisa dipakai untuk reset password.</span>';
+  return pr.emailVerified ? '<span class="badge b-ok">✓ Email terverifikasi</span> <span class="muted sm">bisa dipakai untuk reset password</span>'
+    : '<span class="badge b-warn">Belum diverifikasi</span> <button type="button" class="btn ghost sm" id="evBtn">Verifikasi Email</button>';
+}
+
+/* ================= ID CARD ================= */
+var IDC = { imgs: {}, fonts: null };
+var IDC_COL = { green: { ink: '#0DA95A' }, blue: { ink: '#0203B2' }, orange: { ink: '#FC7410' } };
+/** 3 warna menurut jabatan: Teknisi = oranye, Cleaning Service = biru, selain itu (mis. Pramubakti) = hijau. */
+function idcTheme(position) {
+  var p = String(position || '').toUpperCase();
+  if (/TEKNISI|TEKNIK/.test(p)) return 'orange';
+  if (/CLEANING|KEBERSIHAN/.test(p)) return 'blue';
+  return 'green';
+}
+function idcImg(src) {
+  if (!IDC.imgs[src]) IDC.imgs[src] = new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { delete IDC.imgs[src]; rej(new Error('Gambar tidak dapat dimuat.')); }; i.src = src; });
+  return IDC.imgs[src];
+}
+function idcFonts() {
+  if (!IDC.fonts) IDC.fonts = (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 100px Poppins'), document.fonts.load('400 60px Poppins')]) : Promise.resolve()).catch(function () { });
+  return IDC.fonts;
+}
+/** Gambar satu kartu 997x1600 px (rasio kartu 54x86 mm). c = {name, position, id, photo(dataURL atau '')} */
+function idcDraw(c) {
+  var theme = idcTheme(c.position), ink = IDC_COL[theme].ink;
+  return Promise.all([idcImg('assets/idcard-' + theme + '.jpg'), c.photo ? idcImg(c.photo).catch(function () { return null; }) : Promise.resolve(null), idcFonts()]).then(function (a) {
+    var cv = document.createElement('canvas'); cv.width = 997; cv.height = 1600;
+    var x = cv.getContext('2d'), F = 'Poppins, "Segoe UI", Arial, sans-serif';
+    x.drawImage(a[0], 0, 0, 997, 1600);
+    // foto (cover, dipotong lingkaran)
+    x.save(); x.beginPath(); x.arc(498, 712, 270, 0, Math.PI * 2); x.clip();
+    if (a[1]) { var sc = Math.max(540 / a[1].width, 540 / a[1].height), w = a[1].width * sc, h = a[1].height * sc; x.drawImage(a[1], 498 - w / 2, 712 - h / 2, w, h); }
+    else {
+      x.fillStyle = '#e5e7eb'; x.fillRect(200, 400, 600, 600); x.fillStyle = '#9ca3af';
+      x.beginPath(); x.arc(498, 640, 100, 0, Math.PI * 2); x.fill(); x.beginPath(); x.ellipse(498, 960, 230, 190, 0, 0, Math.PI * 2); x.fill();
+    }
+    x.restore();
+    function fit(txt, weight, max, min, maxW) { var z = max; for (; z > min; z -= 2) { x.font = weight + ' ' + z + 'px ' + F; if (x.measureText(txt).width <= maxW) break; } x.font = weight + ' ' + z + 'px ' + F; return z; }
+    x.textAlign = 'center'; x.fillStyle = ink;
+    // nama (otomatis mengecil / dua baris untuk nama panjang)
+    var nm = String(c.name || '').toUpperCase().replace(/\s+/g, ' ').trim(), cap = 0.7, one = fit(nm, '700', 100, 30, 600);
+    if (one >= 52 || nm.indexOf(' ') < 0) { x.fillText(nm, 498, 1066 + one * cap / 2); }
+    else {
+      var wds = nm.split(' '), best = null; x.font = '700 100px ' + F;
+      for (var i = 1; i < wds.length; i++) { var l1 = wds.slice(0, i).join(' '), l2 = wds.slice(i).join(' '), m = Math.max(x.measureText(l1).width, x.measureText(l2).width); if (!best || m < best.m) best = { m: m, l1: l1, l2: l2 }; }
+      var z2 = Math.min(fit(best.l1, '700', 70, 28, 640), fit(best.l2, '700', 70, 28, 640)); x.font = '700 ' + z2 + 'px ' + F;
+      var lh = z2 * 1.18; x.fillText(best.l1, 498, 1066 - lh / 2 + z2 * cap / 2); x.fillText(best.l2, 498, 1066 + lh / 2 + z2 * cap / 2);
+    }
+    var jb = fit(String(c.position || '').toUpperCase(), '400', 58, 30, 640); x.fillText(String(c.position || '').toUpperCase(), 498, 1213 + jb * cap / 2);
+    // baris ID
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(140, 1432, 42, 0, Math.PI * 2); x.fill();
+    x.fillStyle = ink === '#0DA95A' ? '#36A76F' : (theme === 'blue' ? '#0102B4' : '#FE730C');
+    x.beginPath(); x.arc(140, 1420, 13, 0, Math.PI * 2); x.fill(); x.beginPath(); x.ellipse(140, 1458, 25, 19, 0, Math.PI, 0); x.fill();
+    x.textAlign = 'left'; x.fillStyle = '#fff'; var idt = 'ID  ' + String(c.id || ''); var iz = fit(idt, '400', 56, 30, 740); x.fillText(idt, 200, 1432 + iz * cap / 2);
+    return cv;
+  });
+}
+function idcBlob(cv, type, q) { return new Promise(function (res) { cv.toBlob(res, type || 'image/png', q); }); }
+function idcSave(blob, name) {
+  var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1500);
+}
+function idcFileName(c, ext) { return 'IDCARD-' + String(c.id).replace(/[^\w.-]+/g, '_') + '-' + String(c.name || '').trim().replace(/[^\w]+/g, '_').slice(0, 30) + '.' + ext; }
+function loadLib(url, test, msg) {
+  var v = test(); if (v) return Promise.resolve(v);
+  return new Promise(function (res, rej) {
+    var sc = document.createElement('script'); sc.src = url; sc.onload = function () { res(test()); }; sc.onerror = function () { rej(new Error(msg)); }; document.head.appendChild(sc);
+  });
+}
+function loadJsPdf() { return loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return window.jspdf && window.jspdf.jsPDF; }, 'Pembuat PDF tidak dapat dimuat. Periksa koneksi internet.'); }
+function loadJsZip() { return loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', function () { return window.JSZip; }, 'Pembuat ZIP tidak dapat dimuat. Periksa koneksi internet.'); }
+function idcPdf(canvases) {
+  return loadJsPdf().then(function (J) {
+    var doc = new J({ unit: 'mm', format: [54, 85.6], orientation: 'portrait', compress: true });
+    canvases.forEach(function (cv, i) { if (i) doc.addPage([54, 85.6], 'portrait'); doc.addImage(cv.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 54, 85.6); });
+    return doc.output('blob');
+  });
+}
+
+/** Kartu milik sendiri di halaman Profil. getPhoto() -> dataURL foto yang dipakai (foto tersimpan atau foto baru yang belum disimpan). */
+function idcProfileCard(getPhoto) {
+  var e = S.me.employee; if (!e) return '';
+  return '<div class="card" style="margin-top:12px"><h3 style="margin-bottom:6px;color:var(--navy)">ID Card Saya</h3>' +
+    '<div class="muted sm" style="margin-bottom:10px">Kartu memakai foto profil Anda. Ganti foto di bagian "Edit Kontak" lalu simpan, kartu ikut berubah. Ukuran cetak 54 × 86 mm (seukuran kartu ATM).</div>' +
+    '<div id="idcBox" style="text-align:center"><canvas id="idcCv" style="width:min(100%,280px);height:auto;border-radius:12px;box-shadow:0 6px 20px rgba(15,37,75,.18)"></canvas></div>' +
+    '<div id="idcWarn"></div><div class="row" style="gap:8px;margin-top:12px;justify-content:center"><button type="button" class="btn or" id="idcPng">Unduh PNG</button><button type="button" class="btn ghost" id="idcPdf">Unduh PDF</button></div></div>';
+}
+function idcProfileInit(getPhoto) {
+  var e = S.me.employee; if (!e || !$('#idcCv')) return function () { };
+  var cur = null, seq = 0;
+  function refresh() {
+    var my = ++seq;
+    Promise.resolve(getPhoto()).then(function (ph) {
+      $('#idcWarn').innerHTML = ph ? '' : '<div class="note w" style="margin-top:10px">Belum ada foto profil. Unggah foto di "Edit Kontak" agar kartu memakai foto Anda.</div>';
+      return idcDraw({ name: e.name, position: e.position, id: e.employeeId, photo: ph });
+    }).then(function (cv) {
+      if (my !== seq || !$('#idcCv')) return; cur = cv; var t = $('#idcCv'); t.width = cv.width; t.height = cv.height; t.getContext('2d').drawImage(cv, 0, 0);
+    }).catch(function (er) { toast(er.message, 'err'); });
+  }
+  $('#idcPng').onclick = function () { if (!cur) return; idcBlob(cur, 'image/png').then(function (b) { idcSave(b, idcFileName({ id: e.employeeId, name: e.name }, 'png')); }); };
+  $('#idcPdf').onclick = function () { if (!cur) return; var b = this; b.disabled = true; idcPdf([cur]).then(function (bl) { idcSave(bl, idcFileName({ id: e.employeeId, name: e.name }, 'pdf')); }).catch(function (er) { toast(er.message, 'err'); }).then(function () { b.disabled = false; }); };
+  refresh(); return refresh;
+}
+
+/** Admin: ID card satu karyawan (pratinjau + unduh). */
+function idcOne(id) {
+  var e = (EMP.rows || []).filter(function (r) { return r.employeeId === id; })[0]; if (!e) return;
+  var cur = null;
+  modal({ title: 'ID Card — ' + e.name, cancel: 'Tutup', body: '<div style="text-align:center"><canvas id="idoCv" style="width:min(100%,280px);height:auto;border-radius:12px;box-shadow:0 6px 20px rgba(15,37,75,.18)"></canvas></div><div id="idoW"></div>' +
+    '<div class="row" style="gap:8px;margin-top:12px;justify-content:center"><button type="button" class="btn or" id="idoPng">Unduh PNG</button><button type="button" class="btn ghost" id="idoPdf">Unduh PDF</button></div>',
+    onOpen: function () {
+      (e.photoFileId ? call('getFile', { fileId: e.photoFileId }).then(function (f) { return 'data:' + f.mime + ';base64,' + f.base64; }).catch(function () { return ''; }) : Promise.resolve(''))
+        .then(function (ph) { if (!ph) $('#idoW').innerHTML = '<div class="note w" style="margin-top:10px">Karyawan ini belum punya foto profil.</div>'; return idcDraw({ name: e.name, position: e.position, id: e.employeeId, photo: ph }); })
+        .then(function (cv) { cur = cv; var t = $('#idoCv'); if (!t) return; t.width = cv.width; t.height = cv.height; t.getContext('2d').drawImage(cv, 0, 0); });
+      $('#idoPng').onclick = function () { if (cur) idcBlob(cur, 'image/png').then(function (b) { idcSave(b, idcFileName({ id: e.employeeId, name: e.name }, 'png')); }); };
+      $('#idoPdf').onclick = function () { if (cur) idcPdf([cur]).then(function (b) { idcSave(b, idcFileName({ id: e.employeeId, name: e.name }, 'pdf')); }).catch(function (er) { toast(er.message, 'err'); }); };
+    } });
+}
+
+/** Admin: unduh massal (ZIP berisi JPG, atau 1 PDF dengan 1 kartu per halaman). */
+function idcBulk() {
+  call('employeeList', { all: true, status: 'AKTIF' }).then(function (r) {
+    var rows = r.rows.filter(function (e) { return e.status === 'AKTIF'; });
+    var units = {}, poss = {}; rows.forEach(function (e) { units[e.workLocationName] = 1; poss[e.position] = 1; });
+    modal({
+      title: 'Unduh ID Card Massal', wide: true, submit: 'Buat & Unduh', cancel: 'Tutup',
+      body: '<div class="note">Kartu dibuat dari foto profil tiap karyawan (warna menurut jabatan). <b>Karyawan tanpa foto dilewati</b> dan dicantumkan di laporan. Proses bisa memakan beberapa menit untuk banyak karyawan; jangan tutup halaman.</div>' +
+        '<div class="grid g3"><div class="fg"><label>Unit Kerja</label><select class="in" id="ibU">' + opts(Object.keys(units).sort(), '', 'Semua') + '</select></div>' +
+        '<div class="fg"><label>Jabatan</label><select class="in" id="ibP">' + opts(Object.keys(poss).sort(), '', 'Semua') + '</select></div>' +
+        '<div class="fg"><label>Format</label><select class="in" name="fmt"><option value="zip">ZIP (satu file JPG per karyawan)</option><option value="pdf">PDF (1 kartu per halaman, 54×86 mm)</option></select></div></div>' +
+        '<label class="sm"><input type="checkbox" id="ibAll" checked> Pilih semua <span id="ibCount" class="muted"></span></label>' +
+        '<div id="ibList" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:6px 0"></div><div id="ibProg" class="muted sm"></div>',
+      onOpen: function (el) {
+        function list() {
+          var u = $('#ibU', el).value, p = $('#ibP', el).value;
+          var f = rows.filter(function (e) { return (u === 'ALL' || e.workLocationName === u) && (p === 'ALL' || e.position === p); });
+          $('#ibList', el).innerHTML = f.map(function (e) { return '<label style="display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)"><input type="checkbox" class="ibC" value="' + esc(e.employeeId) + '" checked><span>' + esc(e.name) + ' <span class="muted sm">' + esc(e.employeeId) + ' · ' + esc(e.position) + '</span></span><span class="sp"></span>' + (e.photoFileId ? '' : '<span class="badge b-warn">tanpa foto</span>') + '</label>'; }).join('') || '<div class="muted" style="padding:10px">Tidak ada karyawan.</div>';
+          $('#ibAll', el).checked = true; cnt();
+        }
+        function cnt() { $('#ibCount', el).textContent = '(' + el.querySelectorAll('.ibC:checked').length + ' dipilih)'; }
+        $('#ibU', el).onchange = list; $('#ibP', el).onchange = list;
+        $('#ibAll', el).onchange = function () { var v = this.checked; el.querySelectorAll('.ibC').forEach(function (c) { c.checked = v; }); cnt(); };
+        el.addEventListener('change', function (ev) { if (ev.target.classList && ev.target.classList.contains('ibC')) cnt(); });
+        list();
+        el.__rows = rows;
+      },
+      onSubmit: function (d, form) {
+        var ov = form.closest('.ov'), prog = $('#ibProg', ov);
+        var ids = {}; ov.querySelectorAll('.ibC:checked').forEach(function (c) { ids[c.value] = 1; });
+        var sel = rows.filter(function (e) { return ids[e.employeeId]; });
+        if (!sel.length) throw new Error('Pilih minimal satu karyawan.');
+        var withPhoto = sel.filter(function (e) { return e.photoFileId; }), skipped = sel.filter(function (e) { return !e.photoFileId; });
+        if (!withPhoto.length) throw new Error('Semua karyawan terpilih belum punya foto profil.');
+        var photos = {}, done = 0, chunks = [];
+        for (var i = 0; i < withPhoto.length; i += 10) chunks.push(withPhoto.slice(i, i + 10).map(function (e) { return e.photoFileId; }));
+        var next = 0;
+        function worker() { if (next >= chunks.length) return Promise.resolve(); var ch = chunks[next++]; return call('profilePhotos', { fileIds: ch }).then(function (r) { Object.keys(r.photos).forEach(function (k) { photos[k] = r.photos[k]; }); done += ch.length; prog.textContent = 'Mengambil foto… ' + Math.min(done, withPhoto.length) + '/' + withPhoto.length; }).then(worker); }
+        prog.textContent = 'Mengambil foto…';
+        return Promise.all([worker(), worker()]).then(function () {
+          var cards = [], missing = skipped.map(function (e) { return e.name + ' (tanpa foto)'; }), seq = Promise.resolve();
+          withPhoto.forEach(function (e, n) {
+            seq = seq.then(function () {
+              if (!photos[e.photoFileId]) { missing.push(e.name + ' (foto tidak terbaca)'); return; }
+              prog.textContent = 'Membuat kartu… ' + (n + 1) + '/' + withPhoto.length;
+              return idcDraw({ name: e.name, position: e.position, id: e.employeeId, photo: photos[e.photoFileId] }).then(function (cv) { cards.push({ e: e, cv: cv }); });
+            });
+          });
+          return seq.then(function () {
+            if (!cards.length) throw new Error('Tidak ada kartu yang berhasil dibuat.');
+            prog.textContent = 'Menyusun file…';
+            var stamp = new Date().toISOString().slice(0, 10);
+            var out = d.fmt === 'pdf' ? idcPdf(cards.map(function (c) { return c.cv; })).then(function (b) { idcSave(b, 'IDCARD-' + stamp + '.pdf'); }) :
+              loadJsZip().then(function (Z) {
+                var zip = new Z();
+                cards.forEach(function (c) { zip.file(idcFileName({ id: c.e.employeeId, name: c.e.name }, 'jpg'), c.cv.toDataURL('image/jpeg', 0.95).split(',')[1], { base64: true }); });
+                return zip.generateAsync({ type: 'blob' }).then(function (b) { idcSave(b, 'IDCARD-' + stamp + '.zip'); });
+              });
+            return out.then(function () {
+              toast(cards.length + ' kartu diunduh.' + (missing.length ? ' Dilewati: ' + missing.length + ' (' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ', …' : '') + ').' : ''), missing.length ? 'err' : 'ok');
+            });
+          });
+        });
+      }
+    });
+  }).catch(function (e) { toast(e.message, 'err'); });
+}
+
 function profilePage() {
   var me = S.me, e = me.employee, pr = me.profile || {}, newPhoto = null, removePhoto = false;
   $('#content').innerHTML = head('Profil') +
     '<div class="card"><div class="row" style="gap:16px;align-items:center;flex-wrap:nowrap"><div id="pAv">' + avatarHtml('', me.name, 84) + '</div><div><div style="font-size:19px;font-weight:800;color:var(--navy)">' + esc(me.name) + '</div><div class="muted">' + esc(me.username) + ' · ' + esc(e ? e.position : (me.roleLabel || me.role)) + (e ? ' · ' + esc(e.workLocationName) : '') + '</div></div></div>' +
     '<div class="muted sm" style="margin-top:10px">Nama, ID, jabatan, dan unit kerja hanya dapat diubah oleh Admin.</div></div>' +
     '<div class="card" style="margin-top:12px"><h3 style="margin-bottom:10px;color:var(--navy)">Edit Kontak</h3><form id="pf" autocomplete="off">' +
-    '<div class="grid g2"><div class="fg"><label>Email</label><input class="in" type="email" name="email" maxlength="120" value="' + esc(pr.email || '') + '" placeholder="nama@email.com"></div>' +
+    '<div class="grid g2"><div class="fg"><label>Email</label><input class="in" type="email" name="email" maxlength="120" value="' + esc(pr.email || '') + '" placeholder="nama@email.com"><div id="evBox" style="margin-top:6px"></div></div>' +
     '<div class="fg"><label>Nomor WhatsApp</label><input class="in" type="tel" inputmode="tel" name="phone" maxlength="20" value="' + esc(pr.phone || '') + '" placeholder="081234567890"></div></div>' +
     '<div class="fg"><label>Foto Profil</label><div class="row" style="gap:8px"><input type="file" id="pPhoto" accept="image/*" class="hide"><button type="button" class="btn ghost sm" id="pPick">📷 Pilih / Ganti Foto</button><button type="button" class="btn ghost sm" id="pDel"' + (pr.photoFileId ? '' : ' style="display:none"') + '>Hapus Foto</button></div><div class="muted sm" style="margin-top:4px">Foto dipotong persegi otomatis.</div></div>' +
     '<button class="btn or" type="submit">Simpan Kontak</button></form></div>' +
+    idcProfileCard() +
     '<div class="card" style="margin-top:12px"><h3 style="margin-bottom:10px;color:var(--navy)">Ganti Password</h3><form id="pw" autocomplete="off">' +
     pwField('Password saat ini', 'currentPassword', 'autocomplete="current-password" required') +
     pwField('Password baru (min. 6 karakter)', 'newPassword', 'minlength="6" autocomplete="new-password" required') +
     pwField('Ulangi password baru', 'confirmPassword', 'minlength="6" autocomplete="new-password" required') +
     '<div class="muted sm" style="margin-bottom:10px">Klik ikon mata untuk melihat password yang diketik, agar tidak salah ketik atau lupa.</div>' +
     '<button class="btn" type="submit">Simpan Password</button></form></div>';
+  function showEv() { var pr2 = S.me.profile || {}; $('#evBox').innerHTML = emailStatusHtml(pr2); var bt = $('#evBtn'); if (bt) bt.onclick = function () { verifyEmailModal(showEv); }; }
+  showEv();
+  var idcRefresh = idcProfileInit(function () { return newPhoto ? newPhoto : (removePhoto ? '' : photoUrl((S.me.profile || {}).photoFileId)); });
   photoUrl(pr.photoFileId).then(function (u) { if ($('#pAv') && !newPhoto && !removePhoto) $('#pAv').innerHTML = avatarHtml(u, me.name, 84); });
   $('#pPick').onclick = function () { $('#pPhoto').click(); };
   $('#pPhoto').onchange = function (ev) {
     var f = ev.target.files[0]; if (!f) return;
-    cropSquare(f, 360, 0.82).then(function (u) { newPhoto = u; removePhoto = false; $('#pAv').innerHTML = avatarHtml(u, me.name, 84); $('#pDel').style.display = ''; }).catch(function (er) { toast(er.message, 'err'); });
+    cropSquare(f, 640, 0.86).then(function (u) { newPhoto = u; removePhoto = false; $('#pAv').innerHTML = avatarHtml(u, me.name, 84); $('#pDel').style.display = ''; idcRefresh(); }).catch(function (er) { toast(er.message, 'err'); });
   };
-  $('#pDel').onclick = function () { newPhoto = null; removePhoto = true; $('#pAv').innerHTML = avatarHtml('', me.name, 84); this.style.display = 'none'; };
+  $('#pDel').onclick = function () { newPhoto = null; removePhoto = true; $('#pAv').innerHTML = avatarHtml('', me.name, 84); this.style.display = 'none'; idcRefresh(); };
   $('#pf').onsubmit = function (ev) {
     ev.preventDefault();
     var d = formData(ev.target), b = ev.target.querySelector('button[type=submit]'); b.disabled = true;
     call('updateProfile', { email: d.email, phone: d.phone, photo: newPhoto, removePhoto: removePhoto })
-      .then(function (r) { toast(r.message, 'ok'); S.me.profile = r.profile; if (S.me.employee) { S.me.employee.phone = r.profile.phone; } PHOTO = { id: '', url: '' }; newPhoto = null; removePhoto = false; $('#pDel').style.display = r.profile.photoFileId ? '' : 'none'; })
+      .then(function (r) { toast(r.message, 'ok'); S.me.profile = r.profile; showEv(); if (S.me.employee) { S.me.employee.phone = r.profile.phone; } PHOTO = { id: '', url: '' }; newPhoto = null; removePhoto = false; $('#pDel').style.display = r.profile.photoFileId ? '' : 'none'; idcRefresh(); })
       .catch(function (er) { toast(er.message, 'err'); }).then(function () { b.disabled = false; });
   };
   $('#pw').onsubmit = function (ev) {
@@ -930,7 +1178,7 @@ function profilePage() {
         '<div class="note w">Pastikan password baru sudah Anda catat atau ingat. Anda akan memakainya saat login berikutnya.</div>',
       onSubmit: function () {
         return call('changePassword', { currentPassword: d.currentPassword, newPassword: d.newPassword })
-          .then(function (r) { toast(r.message, 'ok'); f.reset(); })
+          .then(function (r) { toast(r.message, 'ok'); if (r.token) { S.token = r.token; ls('ssb_token', r.token); } f.reset(); })
           .catch(function (er) { toast(er.message, 'err'); });
       }
     });
@@ -1062,7 +1310,7 @@ function dashDetail(kind, date) {
 var EMP = { page: 1, search: '', status: 'ALL', idLocked: false };
 PA.emp = function () {
   return needMeta().then(function (m) {
-    $('#content').innerHTML = head('Data Karyawan', '<button class="btn ghost" data-act="empImport">⬆ Impor Excel / CSV</button><button class="btn or" data-act="empNew">+ Tambah</button>') +
+    $('#content').innerHTML = head('Data Karyawan', '<button class="btn ghost" data-act="idBulk">🪪 ID Card Massal</button><button class="btn ghost" data-act="empImport">⬆ Impor Excel / CSV</button><button class="btn or" data-act="empNew">+ Tambah</button>') +
       '<div class="filters"><div><label>Cari</label><input class="in" id="fq" value="' + esc(EMP.search) + '" placeholder="ID / nama / unit / jabatan"></div>' +
       '<div><label>Status</label><select class="in" id="fs">' + opts(['AKTIF', 'NONAKTIF'], EMP.status, 'Semua') + '</select></div>' +
       '</div><div id="el"></div>';
@@ -1076,7 +1324,7 @@ function loadEmp() {
     EMP.rows = r.rows; EMP.idLocked = !!r.idLocked;
     $('#el').innerHTML = table(['ID', 'Nama', 'Jabatan', 'Unit Kerja', 'Status', 'Aksi'], r.rows.map(function (e) {
       return '<tr><td><b>' + esc(e.employeeId) + '</b></td><td>' + esc(e.name) + '</td><td>' + esc(e.position) + '</td><td>' + esc(e.workLocationName) + '</td><td>' + badge(e.status) + '</td><td>' +
-        '<button class="btn ghost sm" data-act="empEdit" data-id="' + esc(e.employeeId) + '">Edit</button> <button class="btn ghost sm" data-act="empReset" data-id="' + esc(e.employeeId) + '">Reset PW</button> <button class="btn ghost sm" data-act="empToggle" data-id="' + esc(e.employeeId) + '">' + (e.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>';
+        '<button class="btn ghost sm" data-act="empEdit" data-id="' + esc(e.employeeId) + '">Edit</button> <button class="btn ghost sm" data-act="idOne" data-id="' + esc(e.employeeId) + '">ID Card</button> <button class="btn ghost sm" data-act="empReset" data-id="' + esc(e.employeeId) + '">Reset PW</button> <button class="btn ghost sm" data-act="empToggle" data-id="' + esc(e.employeeId) + '">' + (e.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>';
     }), 'Belum ada karyawan.') + countNote(r.total);
   });
 }
@@ -1219,7 +1467,7 @@ function filterParams(F) { return { startDate: F.startDate, endDate: F.endDate, 
 
 PA.att = function () {
   return filterBar(ATT, 'att').then(function (fb) {
-    $('#content').innerHTML = head('Monitoring Absensi', '<button class="btn ghost" data-act="attCsv">⬇ Ekspor CSV</button>' + (can('attEdit') ? '<button class="btn or" data-act="attManual">+ Koreksi / Input Manual</button>' : '')) + fb + '<div id="al"></div>';
+    $('#content').innerHTML = head('Monitoring Absensi', '<button class="btn ghost" data-act="attCsv">⬇ Ekspor CSV</button>' + (can('attEdit') ? '<button class="btn ghost" data-act="lateWaive">Anulir Telat</button><button class="btn or" data-act="attManual">+ Koreksi / Input Manual</button>' : '')) + fb + '<div id="al"></div>';
     bindFilter(ATT, loadAtt); return loadAtt();
   });
 };
@@ -1228,10 +1476,42 @@ function loadAtt() {
   return call('attendanceList', p).then(function (r) {
     ATT.rows = r.rows;
     $('#al').innerHTML = table(['Tanggal', 'ID', 'Nama', 'Unit Kerja', 'Shift', 'Masuk', 'Pulang', '#Jam', 'Status', 'Lokasi', 'Aksi'], r.rows.map(function (a) {
-      return '<tr><td>' + esc(fmtDate(a.date)) + '</td><td>' + esc(a.employeeId) + '</td><td>' + esc(a.employeeName) + '</td><td>' + esc(a.department) + '</td><td>' + (a.shiftName ? esc(a.shiftName) + '<br><span class="muted sm">' + esc(a.shiftStart) + '-' + esc(a.shiftEnd) + '</span>' : '<span class="muted">-</span>') + '</td><td>' + fmtTime(a.checkInTime) + overTag(a.checkInOver, a.checkInLocationName, a.checkInDistance) + '</td><td>' + fmtTime(a.checkOutTime) + overTag(a.checkOutOver, a.checkOutLocationName, a.checkOutDistance) + '</td><td class="num">' + (a.workHours || '-') + '</td><td>' + badge(a.status) + (a.isLate ? ' <span class="muted sm">+' + a.lateMinutes + 'm</span>' : '') + '</td><td>' + esc(a.checkInLocationName || '-') + (a.checkInDistance ? ' <span class="muted sm">(' + a.checkInDistance + 'm)</span>' : '') + '</td><td>' +
+      return '<tr><td>' + esc(fmtDate(a.date)) + '</td><td>' + esc(a.employeeId) + '</td><td>' + esc(a.employeeName) + '</td><td>' + esc(a.department) + '</td><td>' + (a.shiftName ? esc(a.shiftName) + '<br><span class="muted sm">' + esc(a.shiftStart) + '-' + esc(a.shiftEnd) + '</span>' : '<span class="muted">-</span>') + '</td><td>' + fmtTime(a.checkInTime) + overTag(a.checkInOver, a.checkInLocationName, a.checkInDistance) + '</td><td>' + fmtTime(a.checkOutTime) + overTag(a.checkOutOver, a.checkOutLocationName, a.checkOutDistance) + '</td><td class="num">' + (a.workHours || '-') + '</td><td>' + badge(a.status) + (a.isLate ? ' <span class="muted sm">+' + a.lateMinutes + 'm</span>' : '') + (a.lateWaived ? ' <span class="badge b-blue" title="Jam masuk asli tetap tersimpan">telat dianulir (' + a.lateOriginalMinutes + 'm)</span>' : '') + '</td><td>' + esc(a.checkInLocationName || '-') + (a.checkInDistance ? ' <span class="muted sm">(' + a.checkInDistance + 'm)</span>' : '') + '</td><td>' +
         (a.checkInSelfieId ? '<button class="btn ghost sm" data-act="file" data-id="' + esc(a.checkInSelfieId) + '">Foto In</button> ' : '') + (a.checkOutSelfieId ? '<button class="btn ghost sm" data-act="file" data-id="' + esc(a.checkOutSelfieId) + '">Foto Out</button> ' : '') +
         (can('attEdit') ? '<button class="btn ghost sm" data-act="attFix" data-id="' + esc(a.id) + '">Koreksi</button> ' + (a.isVoid ? '' : '<button class="btn ghost sm" data-act="attVoid" data-id="' + esc(a.id) + '">Void</button>') : '') + '</td></tr>';
     }), 'Tidak ada data absensi pada filter ini.') + countNote(r.total);
+  });
+}
+function lateWaiveModal() {
+  needMeta().then(function (m) {
+    var cur = { rows: [] };
+    modal({
+      title: 'Anulir Keterlambatan', wide: true, submit: 'Anulir yang Dicentang', cancel: 'Tutup',
+      body: '<div class="note">Status absensi terlambat diubah menjadi <b>Hadir (tidak telat)</b> sehingga tidak masuk hitungan telat. <b>Jam masuk asli tetap tersimpan</b> dan tercatat di log koreksi.</div>' +
+        '<div class="grid g2"><div class="fg"><label>Tanggal</label><input class="in" type="date" id="lwD" value="' + esc(todayWib()) + '"></div>' +
+        '<div class="fg"><label>Unit Kerja</label><select class="in" id="lwU"><option value="ALL">Semua unit</option>' + opts(m.locations.map(function (l) { return { v: l.id, l: l.name }; })) + '</select></div></div>' +
+        '<div id="lwList" class="muted">Memuat…</div>' +
+        '<div class="fg"><label>Alasan (wajib)</label><input class="in" name="reason" placeholder="mis. Gangguan sistem/aplikasi tanggal ini" required></div>',
+      onOpen: function () {
+        function load() {
+          $('#lwList').innerHTML = '<span class="muted">Memuat…</span>';
+          call('attendanceLateWaive', { date: $('#lwD').value, workLocationId: $('#lwU').value, dryRun: true }).then(function (r) {
+            cur = r;
+            $('#lwList').innerHTML = r.rows.length ? '<label class="sm"><input type="checkbox" id="lwAll" checked> Pilih semua (' + r.rows.length + ' karyawan terlambat)</label>' +
+              '<div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:6px 0">' + r.rows.map(function (x) {
+                return '<label style="display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)"><input type="checkbox" class="lwC" value="' + esc(x.id) + '" checked><span>' + esc(x.employeeName) + ' <span class="muted sm">' + esc(x.employeeId) + ' · ' + esc(x.department) + '</span></span><span class="sp"></span><span class="muted sm">masuk ' + fmtTime(x.checkInTime) + ' · +' + x.lateMinutes + ' mnt</span></label>';
+              }).join('') + '</div>' : '<div class="note">Tidak ada absensi terlambat pada tanggal/unit ini.</div>';
+            var all = $('#lwAll'); if (all) all.onchange = function () { document.querySelectorAll('.lwC').forEach(function (c) { c.checked = all.checked; }); };
+          }).catch(function (e) { $('#lwList').innerHTML = '<div class="note e">' + esc(e.message) + '</div>'; });
+        }
+        $('#lwD').onchange = load; $('#lwU').onchange = load; load();
+      },
+      onSubmit: function (d) {
+        var ids = Array.prototype.map.call(document.querySelectorAll('.lwC:checked'), function (c) { return c.value; });
+        if (!ids.length) return Promise.reject(new Error('Pilih minimal satu karyawan.'));
+        return call('attendanceLateWaive', { date: $('#lwD').value, workLocationId: $('#lwU').value, ids: ids, reason: d.reason }).then(function (r) { toast(r.message, 'ok'); loadAtt(); });
+      }
+    });
   });
 }
 function attFixForm(a) {
@@ -1251,7 +1531,7 @@ var OT = { page: 1, startDate: '', endDate: '', department: 'ALL', workLocationI
 PA.ot = function () {
   return filterBar(OT, 'ot').then(function (fb) {
     $('#content').innerHTML = head('Monitoring Lembur & SPL', '<button class="btn ghost" data-act="splPrint">🖨 Cetak SPL</button><button class="btn ghost" data-act="otCsv">⬇ Ekspor CSV</button>') +
-      '<div class="note">Baris <b style="color:var(--bad)">merah</b> = SPL diunggah melewati batas H+1 hari kerja, atau <b>Double</b> (karyawan menginput lembur lebih dari sekali di hari lembur yang sama). Keduanya menunggu keputusan Anda;  Lembur itu <b>belum dihitung di gaji</b> sampai Anda menekan <b>Terima</b>; jika <b>Tolak</b>, tidak dihitung.</div>' + fb + '<div id="ol"></div>';
+      '<div class="note">Baris <b style="color:var(--bad)">merah</b> = SPL diunggah melewati batas H+1 hari kerja, <b>isi SPL tidak sesuai</b> hasil pembacaan otomatis, atau <b>Double</b> (karyawan menginput lembur lebih dari sekali di hari lembur yang sama). Keduanya menunggu keputusan Anda;  Lembur itu <b>belum dihitung di gaji</b> sampai Anda menekan <b>Terima</b>; jika <b>Tolak</b>, tidak dihitung.</div>' + fb + '<div id="ol"></div>';
     bindFilter(OT, loadOt); return loadOt();
   });
 };
@@ -1260,12 +1540,14 @@ function loadOt() {
   return call('overtimeList', p).then(function (r) {
     OT.rows = r.rows;
     $('#ol').innerHTML = table(['Waktu Lembur', 'Waktu Input', 'ID', 'Nama', 'Unit Kerja', 'Mulai', 'Selesai', '#Jam', 'Uraian', 'Status', 'Catatan SPL', 'Aksi'], r.rows.map(function (o) {
-      var red = (o.lateSpl || o.isDouble) && !o.isVoid && o.status !== 'DITERIMA' && o.status !== 'DITOLAK';
+      var red = (o.lateSpl || o.isDouble || o.splAiLevel === 'MERAH') && !o.isVoid && o.status !== 'DITERIMA' && o.status !== 'DITOLAK';
       var dblNote = o.isDouble ? '<b style="color:var(--bad)">DOUBLE</b> — ' + o.doubleCount + ' input di hari lembur yang sama<br>' : '';
       var voidNote = o.isVoid ? 'Dibatalkan' + (o.voidReason ? ': ' + esc(o.voidReason) : '') + '<br>' : '';
-      var note = voidNote + dblNote + (o.lateSpl ? 'Diunggah ' + esc(fmtDate((o.createdAt || '').slice(0, 10))) + '<br>Batas: ' + esc(fmtDate(o.splDeadline)) + (o.decisionBy ? '<br>Keputusan: ' + esc(o.decisionBy) + (o.decisionNote ? ' — ' + esc(o.decisionNote) : '') : '') : (o.isDouble || o.isVoid ? '' : '<span class="muted">Tepat waktu</span>'));
+      var aiCls = { HIJAU: 'ok', KUNING: 'warn', MERAH: 'bad', TIDAK_DIPERIKSA: 'gray' }[o.splAiLevel];
+      var aiNote = o.splAiLevel ? '<span class="badge b-' + aiCls + '">SPL ' + (o.splAiLevel === 'TIDAK_DIPERIKSA' ? 'belum diperiksa' : o.splAiLevel.toLowerCase()) + '</span>' + (o.splAiNote ? '<br><span class="muted sm">' + esc(o.splAiNote) + '</span>' : '') + '<br>' : '';
+      var note = aiNote + voidNote + dblNote + (o.lateSpl ? 'Diunggah ' + esc(fmtDate((o.createdAt || '').slice(0, 10))) + '<br>Batas: ' + esc(fmtDate(o.splDeadline)) + (o.decisionBy ? '<br>Keputusan: ' + esc(o.decisionBy) + (o.decisionNote ? ' — ' + esc(o.decisionNote) : '') : '') : (o.isDouble || o.isVoid || o.splAiLevel ? '' : '<span class="muted">Tepat waktu</span>'));
       var acts = '<button class="btn ghost sm" data-act="file" data-id="' + esc(o.splFileId) + '">SPL</button> ';
-      if (can('otEdit') && (o.lateSpl || o.isDouble) && !o.isVoid) {
+      if (can('otEdit') && (o.lateSpl || o.isDouble || o.splAiLevel === 'MERAH') && !o.isVoid) {
         if (o.status !== 'DITERIMA') acts += '<button class="btn sm" style="background:var(--ok)" data-act="otAccept" data-id="' + esc(o.id) + '">Terima</button> ';
         if (o.status !== 'DITOLAK') acts += '<button class="btn sm red" data-act="otReject" data-id="' + esc(o.id) + '">Tolak</button> ';
       }
@@ -1673,6 +1955,10 @@ PA.set = function () {
       '<div class="note">Potongan = <b>jumlah hari tidak hadir × (Gaji Pokok ÷ total hari kerja dalam periode)</b>. Hari tidak hadir = hari kerja (sesuai "Hari Kerja" di atas, bukan tanggal merah) yang sudah lewat dan tidak ada absen masuk (absen yang di-void dianggap tidak hadir). Hari sebelum karyawan terdaftar di aplikasi atau sebelum tanggal mulainya tidak dihitung. Tidak ada jatah cuti: izin, sakit, atau tidak masuk apa pun alasannya <b>tetap dipotong</b>. Menu <b>Izin / Sakit</b> hanya mencatat alasannya sebagai keterangan.</div>' +
       '<div class="grid g2">' + sw('Potongan tidak hadir', 'absenceDeductionEnabled') +
       '<div class="fg"><label>Tanggal merah di hari kerja</label><select class="in" name="absenceCountHolidays"><option value="true"' + (s.absenceCountHolidays ? ' selected' : '') + '>Ikut dihitung dalam total hari kerja (pembagi)</option><option value="false"' + (!s.absenceCountHolidays ? ' selected' : '') + '>Tidak dihitung dalam pembagi</option></select></div></div></div>' +
+      '<div class="card"><h3 style="color:var(--navy);margin-bottom:10px">Pembacaan SPL Otomatis (AI)</h3>' +
+      '<div class="note">Saat karyawan mengunggah SPL, sistem membaca <b>tanggal, hari, jam, nama, dan tanda tangan</b> lalu mencocokkannya dengan input. <b>Hijau</b> = sesuai (2 tanda tangan). <b>Kuning</b> = perlu dicek Admin. <b>Merah</b> = tidak sesuai, menunggu keputusan Admin (belum dihitung di gaji). <b>Tanpa tanda tangan sama sekali atau tidak terbaca = tidak bisa disimpan.</b> Hasil AI hanya peringatan; Admin yang memutuskan. Jika layanan AI gagal, SPL tetap tersimpan dan ditandai "belum diperiksa".<br>Kunci API Gemini <b>tidak diisi di sini</b>: simpan di Apps Script &gt; Project Settings &gt; Script properties dengan nama <code>GEMINI_API_KEY</code>. Catatan: gambar SPL dikirim ke Google (Gemini); pada paket gratis Google dapat memakai data tersebut untuk meningkatkan produknya.</div>' +
+      '<div class="grid g2">' + sw('Baca SPL otomatis', 'splAiEnabled') + f('Model Gemini', 'splAiModel') + '</div>' +
+      '<div style="margin-top:8px"><button class="btn ghost" type="button" data-act="splAiTest">Uji koneksi Gemini</button> <span class="muted sm">(simpan pengaturan dulu, lalu uji)</span></div></div>' +
       '<div class="card"><h3 style="color:var(--navy);margin-bottom:10px">Payroll</h3><div class="grid g2">' + f('Tanggal mulai periode gajian (1-28)', 'payrollPeriodStartDay', 'number', 'min="1" max="28"') + f('Tanggal gajian dibayarkan (1-28)', 'payDay', 'number', 'min="1" max="28"') + f('BPJS Kesehatan (% gaji pokok)', 'bpjsKesehatanPercent', 'number', 'step="0.01" min="0"') + f('BPJS Ketenagakerjaan (% gaji pokok)', 'bpjsKetenagakerjaanPercent', 'number', 'step="0.01" min="0"') + f('PPh21 sederhana (% bruto, 0 = nonaktif)', 'pph21Percent', 'number', 'step="0.01" min="0"') + '</div></div>' +
       '<div><button class="btn or" type="submit">Simpan Pengaturan</button></div></form>';
     renderTiers();
@@ -1750,6 +2036,7 @@ var ACT = {
   attPage: function (d) { ATT.page = Number(d.p); loadAtt(); },
   attFix: function (d) { attFixForm(ATT.rows.filter(function (a) { return a.id === d.id; })[0]); },
   attManual: function () { attFixForm(null); },
+  lateWaive: lateWaiveModal,
   attVoid: function (d) { confirmReason('Void Absensi', 'Data absensi ini akan ditandai VOID (riwayat tetap tersimpan).', function (f) { return call('attendanceVoid', { id: d.id, reason: f.reason }).then(function (r) { toast(r.message, 'ok'); loadAtt(); }); }, true); },
   attCsv: function () {
     var p = filterParams(ATT); p.all = true;
@@ -1813,6 +2100,9 @@ var ACT = {
   paySaved: function () { call('payrollSaved', payParams()).then(function (r) { if (!r.rows.length) { $('#pl').innerHTML = '<div class="note w">Belum ada payroll tersimpan untuk periode ini.</div>'; PAY.rows = null; return; } showPay(r.rows, 'Payroll tersimpan'); }).catch(function (e) { toast(e.message, 'err'); }); },
   payGen: function () { confirmReason('Generate Payroll', 'Hitung dan simpan payroll semua karyawan aktif untuk periode ini? Data yang sudah ada pada periode yang sama akan ditimpa.' + (PAY.end >= new Date().toISOString().slice(0, 10) ? ' Perhatian: periode ini belum berakhir, hari yang belum lewat tidak dihitung tidak hadir.' : ''), function () { return call('payrollGenerate', payParams()).then(function (r) { toast(r.message, 'ok'); showPay(r.rows, 'Payroll tersimpan'); }); }); },
   payAdj: adjModal,
+  idBulk: idcBulk,
+  idOne: function (d) { idcOne(d.id); },
+  splAiTest: function () { call('splAiTest', {}).then(function (r) { toast(r.message, 'ok'); }).catch(function (e) { toast(e.message, 'err'); }); },
   kopOpen: kopModal,
   kopClear: function () { confirmReason('Kosongkan Tagihan Koperasi', 'Hapus semua tagihan koperasi untuk periode ini? Generate ulang payroll untuk menerapkannya.', function () { return call('koperasiClear', payParams()).then(function (r) { toast(r.message, 'ok'); }); }); },
   payCsv: function () {
