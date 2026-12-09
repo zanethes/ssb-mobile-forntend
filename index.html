@@ -2183,7 +2183,14 @@ var ACT = {
   gradeNew: function () { gradeForm(null); },
   gradeEdit: function (d) { gradeForm(S.grades.filter(function (g) { return g.id === d.id; })[0]); },
   gradeDel: function (d) { confirmReason('Hapus Grade', 'Hapus grade gaji ini?', function () { return call('gradeDelete', { id: d.id }).then(function (r) { toast(r.message, 'ok'); PA.grade(); }); }); },
-  payPrev: function () { call('payrollPreview', payParams()).then(function (r) { showPay(r.rows, 'Pratinjau (belum disimpan)'); }).catch(function (e) { toast(e.message, 'err'); }); },
+  payWarn: function (rows) {
+    var z = (rows || []).filter(function (x) { return x.salaryNote; });
+    if (!z.length) return;
+    var m = {}; z.forEach(function (x) { (m[x.salaryNote] = m[x.salaryNote] || []).push(x.employeeName + ' (' + (x.position || '-') + ')'); });
+    var h = '<div style="max-height:60vh;overflow:auto">' + Object.keys(m).map(function (k) { return '<p><b>' + esc(k) + '</b> — ' + m[k].length + ' karyawan</p><p style="font-size:12px">' + m[k].map(esc).join(', ') + '</p>'; }).join('') + '</div>';
+    modal({ title: 'Gaji 0: penyebab', body: h, wide: true });
+  },
+  payPrev: function () { call('payrollPreview', payParams()).then(function (r) { showPay(r.rows, 'Pratinjau (belum disimpan)'); PA.payWarn(r.rows); }).catch(function (e) { toast(e.message, 'err'); }); },
   paySaved: function () { call('payrollSaved', payParams()).then(function (r) { if (!r.rows.length) { $('#pl').innerHTML = '<div class="note w">Belum ada payroll tersimpan untuk periode ini.</div>'; PAY.rows = null; return; } showPay(r.rows, 'Payroll tersimpan'); }).catch(function (e) { toast(e.message, 'err'); }); },
   payGen: function () { confirmReason('Generate Payroll', 'Hitung dan simpan payroll semua karyawan aktif untuk periode ini? Data yang sudah ada pada periode yang sama akan ditimpa.' + (PAY.end >= new Date().toISOString().slice(0, 10) ? ' Perhatian: periode ini belum berakhir, hari yang belum lewat tidak dihitung tidak hadir.' : ''), function () { return call('payrollGenerate', payParams()).then(function (r) { toast(r.message, 'ok'); showPay(r.rows, 'Payroll tersimpan'); }); }); },
   payAdj: adjModal,
