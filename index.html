@@ -607,7 +607,7 @@ function empShell() {
 
 /* ================= SHELL ADMIN ================= */
 // [kunci, judul, kelompok hak akses yang dibutuhkan] — menu yang tak berhak disembunyikan (server tetap memeriksa)
-var ADM_TABS = [['dash', 'Dashboard', 'chart'], ['emp', 'Data Karyawan', 'users'], ['att', 'Absensi', 'clip'], ['ot', 'Lembur & SPL', 'clock'], ['leave', 'Izin / Sakit', 'doc'], ['rep', 'Laporan Bulanan', 'file'], ['pay', 'Payroll', 'money'], ['grade', 'Gaji per Unit Kerja', 'layers'], ['loc', 'Unit Kerja', 'pin'], ['shift', 'Shift Kerja', 'stack'], ['hol', 'Hari Libur', 'cal'], ['set', 'Pengaturan', 'gear'], ['audit', 'Audit Log', 'shield'], ['staff', 'Akun Staff', 'key'], ['prof', 'Profil', 'user']];
+var ADM_TABS = [['dash', 'Dashboard', 'chart'], ['emp', 'Data Karyawan', 'users'], ['att', 'Absensi', 'clip'], ['ot', 'Lembur & SPL', 'clock'], ['leave', 'Izin / Sakit', 'doc'], ['rep', 'Laporan Bulanan', 'file'], ['pay', 'Payroll', 'money'], ['grade', 'Gaji per Unit Kerja', 'layers'], ['loc', 'Unit Kerja', 'pin'], ['shift', 'Shift Kerja', 'stack'], ['hol', 'Hari Libur', 'cal'], ['set', 'Pengaturan', 'gear'], ['audit', 'Audit Log', 'shield'], ['backup', 'Backup & Restore', 'file'], ['staff', 'Akun Staff', 'key'], ['prof', 'Profil', 'user']];
 // can() = boleh MENGEDIT (Admin). Direktur hanya melihat; server tetap menolak aksi tulis.
 function can() { var p = (S.me && S.me.perms) || []; return p.indexOf('edit') >= 0; }
 var WRITE_ACTS = ['locBulk', 'attManual', 'attFix', 'attVoid', 'lateWaive', 'splAiTest', 'otAccept', 'otReject', 'otVoid', 'empNew', 'empImport', 'empEdit', 'empToggle', 'empReset', 'locNew', 'locEdit', 'locDel', 'shiftToggle', 'shiftNew', 'shiftEdit', 'shiftDel', 'holNew', 'holDel', 'gradeNew', 'gradeEdit', 'gradeDel', 'payGen', 'payAdj', 'tierAdd', 'tierDel', 'staffNew', 'staffEdit', 'staffReset', 'staffToggle', 'leaveNew', 'leaveVoid', 'kopOpen', 'kopClear'];
@@ -628,7 +628,7 @@ function applyReadOnlyMode() {
 function adminShell() {
   var panel = 'Panel ' + (S.me.roleLabel || 'Admin');
   $('#app').innerHTML = '<div class="adm"><aside class="side" id="side">' + logoHtml(panel) +
-    ADM_TABS.map(function (t) { return '<button data-go="' + t[0] + '">' + ic(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') +
+    ADM_TABS.filter(function (t) { return t[0] !== 'backup' || can(); }).map(function (t) { return '<button data-go="' + t[0] + '">' + ic(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') +
     '<button id="lo" style="margin-top:12px;color:#fca5a5">' + ic('logout') + '<span>Keluar</span></button></aside>' +
     '<div class="main"><div class="mtop"><button id="mb">☰</button><b>SSB MOBILE · ' + esc(S.me.roleLabel || 'Admin') + '</b></div><div class="content" id="content"></div></div></div>';
   $('#lo').onclick = function () { logout(); };
@@ -2089,6 +2089,127 @@ function loadAud() {
       return '<tr><td>' + esc(a.createdAt.slice(0, 10)) + ' ' + esc(fmtTime(a.createdAt)) + '</td><td>' + esc(a.userName) + '</td><td>' + esc(a.role) + '</td><td><span class="badge b-blue">' + esc(a.action) + '</span></td><td class="wrapc sm">' + esc(a.details) + '</td></tr>';
     }), 'Belum ada log.') + countNote(r.total);
   });
+}
+
+/* ---- Backup & Restore (format xlsx = template: 1 sheet per tabel, baris 1 = nama kolom) ---- */
+function loadXlsx() { return loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', function () { return window.XLSX; }, 'Pembaca Excel tidak dapat dimuat. Periksa koneksi internet.'); }
+var BK = { info: null, parsed: null, busy: false };
+function bkDate() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()); }
+function bkProg(t) { var e = document.getElementById('bkprog'); if (e) e.textContent = t || ''; }
+/** Unduh seluruh data sebagai .xlsx. prefix = awalan nama file. */
+function bkMake(prefix, info) {
+  return loadXlsx().then(function (X) {
+    var wb = X.utils.book_new(), total = 0, chain = Promise.resolve();
+    info.tables.forEach(function (t) {
+      var data = [t.columns];
+      chain = chain.then(function () {
+        function step(off) {
+          bkProg('Mengambil ' + t.name + ' (' + off + '/' + t.count + ')…');
+          return call('backupTable', { name: t.name, offset: off, limit: info.chunk }).then(function (r) {
+            r.rows.forEach(function (row) { data.push(row.map(function (v, i) { return (v === '' || v === null) ? null : (t.types[i] === 'n' ? (isFinite(Number(v)) ? Number(v) : null) : v); })); });
+            if (off + r.rows.length < r.total && r.rows.length) return step(off + r.rows.length);
+          });
+        }
+        return step(0).then(function () { total += data.length - 1; X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(data), t.name); });
+      });
+    });
+    return chain.then(function () {
+      var meta = [['App', 'SSB MOBILE'], ['SchemaVersion', info.schemaVersion], ['DibuatPada', new Date().toISOString()], ['TotalBaris', total], ['Catatan', 'Sheet dengan awalan _ diabaikan saat restore/import. Foto & file (selfie, SPL) TIDAK termasuk.']];
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(meta), '_Info');
+      var name = prefix + bkDate() + '.xlsx';
+      X.writeFile(wb, name);
+      return { name: name, total: total };
+    });
+  });
+}
+PA.backup = function () {
+  return call('backupInfo').then(function (info) {
+    BK.info = info; BK.parsed = null;
+    var last = info.lastBackup ? info.lastBackup.slice(0, 10) + ' ' + fmtTime(info.lastBackup) : 'belum pernah';
+    var old = !info.lastBackup || (Date.now() - new Date(info.lastBackup).getTime() > 7 * 864e5);
+    $('#content').innerHTML = head('Backup & Restore') +
+      '<div class="card"><h3>1. Backup data</h3><div class="note' + (old ? ' e' : '') + '">Backup terakhir: <b>' + esc(last) + '</b>' + (old ? ' — sudah lebih dari 7 hari, disarankan backup sekarang.' : '') + '</div>' +
+      '<p class="muted">Menghasilkan satu file <b>.xlsx</b> berisi ' + info.tables.length + ' sheet (satu per tabel) dengan format yang sama seperti template database. File ini berisi <b>hash sandi & data pribadi/gaji</b>, simpan di tempat aman. Foto selfie & file SPL tidak ikut.</p>' +
+      table(['Tabel', 'Jumlah baris'], info.tables.map(function (t) { return '<tr><td>' + esc(t.name) + '</td><td>' + t.count + '</td></tr>'; }), '') +
+      '<p><button class="btn" id="bkgo">Unduh Backup (.xlsx)</button></p></div>' +
+      '<div class="card"><h3>2. Restore dari file</h3><div class="note e"><b>Hati-hati.</b> Mode <b>Timpa</b> menghapus isi tabel terpilih lalu menggantinya dengan isi file. Sebelum restore, backup otomatis diunduh dulu.</div>' +
+      '<div class="fg"><label>File backup / template (.xlsx)</label><input class="in" type="file" id="bkfile" accept=".xlsx,.xls"></div><div id="bkprev"></div></div>' +
+      '<div class="muted" id="bkprog" style="margin-top:8px"></div>';
+    $('#bkgo').onclick = function () {
+      if (BK.busy) return; BK.busy = true; var b = this; b.disabled = true;
+      bkMake('SSB-MOBILE-backup-', BK.info).then(function (r) {
+        return call('backupDone', { summary: r.total + ' baris, ' + r.name }).then(function () { toast('Backup selesai: ' + r.name, 'ok'); bkProg(''); });
+      }).catch(function (e) { toast(e.message, 'err'); bkProg(''); }).then(function () { BK.busy = false; b.disabled = false; });
+    };
+    $('#bkfile').onchange = function () { bkParse(this.files[0]); };
+  });
+};
+function bkCell(t, v) {
+  if (v === null || v === undefined) return '';
+  if (t === 'n') { if (v === '') return ''; var n = Number(v); return isNaN(n) ? String(v) : n; }
+  if (t === 'b') { if (typeof v === 'boolean') return v; var x = String(v).trim().toLowerCase(); return x === 'true' || x === '1' || x === 'ya' || x === 'yes'; }
+  if (v instanceof Date) return v.toISOString();
+  return String(v);
+}
+function bkParse(file) {
+  var box = $('#bkprev'); if (!file) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="muted">Membaca file…</div>';
+  loadXlsx().then(function (X) {
+    return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej(new Error('File tidak dapat dibaca.')); }; fr.readAsArrayBuffer(file); }).then(function (buf) {
+      var wb = X.read(buf, { type: 'array' }), out = [], unknown = [];
+      wb.SheetNames.forEach(function (sn) {
+        var t = BK.info.tables.filter(function (x) { return x.name === sn.trim(); })[0];
+        if (!t) { if (sn.charAt(0) !== '_') unknown.push(sn); return; }
+        var aoa = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '', blankrows: false });
+        var hdr = (aoa[0] || []).map(function (h) { return String(h).trim().toLowerCase(); });
+        var idx = t.columns.map(function (c) { return hdr.indexOf(c.toLowerCase()); });
+        var missing = t.columns.filter(function (c, i) { return idx[i] < 0; });
+        var rows = aoa.slice(1).filter(function (r) { return String(r[idx[0]] === undefined ? '' : r[idx[0]]).trim() !== ''; }).map(function (r) {
+          return t.columns.map(function (c, i) { return bkCell(t.types[i], idx[i] < 0 ? '' : r[idx[i]]); });
+        });
+        out.push({ t: t, rows: rows, missing: missing, ok: idx[0] >= 0 });
+      });
+      BK.parsed = out;
+      if (!out.length) { box.innerHTML = '<div class="note e">Tidak ada sheet yang cocok dengan nama tabel aplikasi.</div>'; return; }
+      box.innerHTML = '<div class="grid g2"><div class="fg"><label>Mode</label><select class="in" id="bkmode"><option value="merge">Gabung — tambahkan baris yang ID-nya belum ada (aman)</option><option value="overwrite">Timpa — hapus isi tabel lalu ganti dengan isi file</option></select></div></div>' +
+        table(['Pakai', 'Tabel', 'Baris di file', 'Baris sekarang', 'Catatan'], out.map(function (o, i) {
+          return '<tr><td><input type="checkbox" class="bkck" data-i="' + i + '"' + (o.ok && o.rows.length ? ' checked' : ' disabled') + '></td><td>' + esc(o.t.name) + '</td><td>' + o.rows.length + '</td><td>' + o.t.count + '</td><td>' + (!o.ok ? '<span class="badge b-red">kolom ID tidak ada</span>' : (o.missing.length ? 'kolom kosong: ' + esc(o.missing.join(', ')) : 'OK')) + '</td></tr>';
+        }), '') + (unknown.length ? '<div class="muted">Sheet diabaikan: ' + esc(unknown.join(', ')) + '</div>' : '') +
+        '<div class="fg"><label>Ketik <b>RESTORE</b> untuk melanjutkan</label><input class="in" id="bkconf" autocomplete="off"></div><p><button class="btn" id="bkrun">Jalankan Restore</button></p>';
+      $('#bkrun').onclick = bkRun;
+    });
+  }).catch(function (e) { box.innerHTML = '<div class="note e">' + esc(e.message) + '</div>'; });
+}
+function bkRun() {
+  if (BK.busy) return;
+  var mode = $('#bkmode').value, sel = [].slice.call(document.querySelectorAll('.bkck:checked')).map(function (c) { return BK.parsed[+c.dataset.i]; });
+  if (!sel.length) return toast('Pilih minimal satu tabel.', 'err');
+  if ($('#bkconf').value.trim() !== 'RESTORE') return toast('Ketik RESTORE dulu untuk konfirmasi.', 'err');
+  if (mode === 'overwrite' && !confirm('Isi tabel terpilih akan DIHAPUS dan diganti isi file. Lanjutkan?')) return;
+  BK.busy = true; var b = $('#bkrun'); b.disabled = true;
+  var sum = [], CH = BK.info.chunk || 500;
+  bkMake('SSB-MOBILE-sebelum-restore-', BK.info).then(function () {
+    var chain = Promise.resolve();
+    sel.forEach(function (o) {
+      var parts = [], rows = o.rows;
+      if (o.t.name === 'Users' && mode === 'overwrite') parts = [rows]; else for (var i = 0; i < rows.length; i += CH) parts.push(rows.slice(i, i + CH));
+      if (mode === 'overwrite' && !parts.length) parts = [[]];
+      var added = 0, skipped = 0;
+      parts.forEach(function (pt, k) {
+        chain = chain.then(function () {
+          bkProg('Restore ' + o.t.name + ' (' + Math.min((k + 1) * CH, rows.length) + '/' + rows.length + ')…');
+          return call('restoreTable', { name: o.t.name, mode: mode, first: k === 0, last: k === parts.length - 1, rows: pt }).then(function (r) { added += r.added; skipped += r.skipped; });
+        });
+      });
+      chain = chain.then(function () { sum.push(o.t.name + ' +' + added + (skipped ? ' (lewat ' + skipped + ')' : '')); });
+    });
+    return chain;
+  }).then(function () {
+    return call('restoreDone', { mode: mode, summary: sum.join('; ') });
+  }).then(function () {
+    toast('Restore selesai. ' + sum.join(', '), 'ok'); bkProg('Selesai: ' + sum.join('; ')); S.meta = null;
+    BK.busy = false; return PA.backup().then(function () { bkProg('Selesai: ' + sum.join('; ')); });
+  }).catch(function (e) { toast(e.message, 'err'); bkProg('Gagal: ' + e.message + ' — backup otomatis sebelum restore sudah terunduh; pulihkan dari file itu bila perlu.'); BK.busy = false; b.disabled = false; });
 }
 
 /* ================= EVENT DELEGASI ================= */
