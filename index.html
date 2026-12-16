@@ -610,8 +610,8 @@ function empShell() {
 var ADM_TABS = [['dash', 'Dashboard', 'chart'], ['emp', 'Data Karyawan', 'users'], ['att', 'Absensi', 'clip'], ['ot', 'Lembur & SPL', 'clock'], ['leave', 'Izin / Sakit', 'doc'], ['rep', 'Laporan Bulanan', 'file'], ['pay', 'Payroll', 'money'], ['grade', 'Gaji per Unit Kerja', 'layers'], ['loc', 'Unit Kerja', 'pin'], ['shift', 'Shift Kerja', 'stack'], ['hol', 'Hari Libur', 'cal'], ['set', 'Pengaturan', 'gear'], ['audit', 'Audit Log', 'shield'], ['backup', 'Backup & Restore', 'file'], ['staff', 'Akun Staff', 'key'], ['prof', 'Profil', 'user']];
 // can() = boleh MENGEDIT (Admin). Direktur hanya melihat; server tetap menolak aksi tulis.
 function can() { var p = (S.me && S.me.perms) || []; return p.indexOf('edit') >= 0; }
-var WRITE_ACTS = ['locBulk', 'attManual', 'attFix', 'attVoid', 'lateWaive', 'splAiTest', 'otAccept', 'otReject', 'otVoid', 'empNew', 'empImport', 'empEdit', 'empToggle', 'empReset', 'locNew', 'locEdit', 'locDel', 'shiftToggle', 'shiftNew', 'shiftEdit', 'shiftDel', 'holNew', 'holDel', 'gradeNew', 'gradeEdit', 'gradeDel', 'payGen', 'payAdj', 'tierAdd', 'tierDel', 'staffNew', 'staffEdit', 'staffReset', 'staffToggle', 'leaveNew', 'leaveVoid', 'kopOpen', 'kopClear'];
-var WRITE_CALLS = ['locationBulkCoords', 'employeeSave', 'employeeToggle', 'employeeReset', 'employeeImport', 'attendanceCorrect', 'attendanceVoid', 'attendanceLateWaive', 'splAiTest', 'overtimeVoid', 'overtimeDecide', 'locationSave', 'locationDelete', 'shiftSave', 'shiftDelete', 'settingsSave', 'holidaySave', 'holidayDelete', 'gradeSave', 'gradeDelete', 'payrollGenerate', 'adjustmentSave', 'adjustmentDelete', 'staffSave', 'staffToggle', 'staffReset', 'leaveSave', 'leaveVoid', 'koperasiImport', 'koperasiClear'];
+var WRITE_ACTS = ['otBulkAccept', 'otBulkReject', 'otBulkVoid', 'locBulk', 'attManual', 'attFix', 'attVoid', 'lateWaive', 'splAiTest', 'otAccept', 'otReject', 'otVoid', 'empNew', 'empImport', 'empEdit', 'empToggle', 'empReset', 'locNew', 'locEdit', 'locDel', 'shiftToggle', 'shiftNew', 'shiftEdit', 'shiftDel', 'holNew', 'holDel', 'gradeNew', 'gradeEdit', 'gradeDel', 'payGen', 'payAdj', 'tierAdd', 'tierDel', 'staffNew', 'staffEdit', 'staffReset', 'staffToggle', 'leaveNew', 'leaveVoid', 'kopOpen', 'kopClear'];
+var WRITE_CALLS = ['overtimeBulk', 'locationBulkCoords', 'employeeSave', 'employeeToggle', 'employeeReset', 'employeeImport', 'attendanceCorrect', 'attendanceVoid', 'attendanceLateWaive', 'splAiTest', 'overtimeVoid', 'overtimeDecide', 'locationSave', 'locationDelete', 'shiftSave', 'shiftDelete', 'settingsSave', 'holidaySave', 'holidayDelete', 'gradeSave', 'gradeDelete', 'payrollGenerate', 'adjustmentSave', 'adjustmentDelete', 'staffSave', 'staffToggle', 'staffReset', 'leaveSave', 'leaveVoid', 'koperasiImport', 'koperasiClear'];
 function applyReadOnlyMode() {
   var ro = S.me && S.me.role !== 'EMPLOYEE' && !can();
   document.body.classList.toggle('ro', !!ro);
@@ -1540,7 +1540,7 @@ function loadOt() {
   var p = filterParams(OT); p.all = true;
   return call('overtimeList', p).then(function (r) {
     OT.rows = r.rows;
-    $('#ol').innerHTML = table(['Waktu Lembur', 'Waktu Input', 'ID', 'Nama', 'Unit Kerja', 'Mulai', 'Selesai', '#Jam', 'Uraian', 'Status', 'Catatan SPL', 'Aksi'], r.rows.map(function (o) {
+    $('#ol').innerHTML = (can() ? otBulkBar() : '') + table(['Waktu Lembur', 'Waktu Input', 'ID', 'Nama', 'Unit Kerja', 'Mulai', 'Selesai', '#Jam', 'Uraian', 'Status', 'Catatan SPL', 'Aksi'], r.rows.map(function (o) {
       var red = (o.lateSpl || o.isDouble || o.splAiLevel === 'MERAH') && !o.isVoid && o.status !== 'DITERIMA' && o.status !== 'DITOLAK';
       var dblNote = o.isDouble ? '<b style="color:var(--bad)">DOUBLE</b> — ' + o.doubleCount + ' input di hari lembur yang sama<br>' : '';
       var voidNote = o.isVoid ? 'Dibatalkan' + (o.voidReason ? ': ' + esc(o.voidReason) : '') + '<br>' : '';
@@ -1553,9 +1553,56 @@ function loadOt() {
         if (o.status !== 'DITOLAK') acts += '<button class="btn sm red" data-act="otReject" data-id="' + esc(o.id) + '">Tolak</button> ';
       }
       if (can('otEdit') && !o.isVoid) acts += '<button class="btn ghost sm" data-act="otVoid" data-id="' + esc(o.id) + '">Batalkan</button>';
-      return '<tr' + (red ? ' class="late"' : '') + '><td>' + esc(fmtDate(o.date)) + '</td><td>' + esc(fmtDateTime(o.createdAt)) + '</td><td>' + esc(o.employeeId) + '</td><td>' + esc(o.employeeName) + '</td><td>' + esc(o.department) + '</td><td>' + esc(o.startTime) + '</td><td>' + esc(o.endTime) + '</td><td class="num">' + o.durationHours + (o.requestedHours > o.durationHours ? '<br><span class="muted sm" title="Jam yang diinput pegawai melebihi batas; yang dihitung hanya batas maksimal">input ' + o.requestedHours + ' jam</span>' : '') + '</td><td class="wrapc">' + esc(o.description) + '</td><td>' + badge(o.status) + '</td><td class="wrapc sm">' + note + '</td><td>' + acts + '</td></tr>';
+      return '<tr' + (red ? ' class="late"' : '') + '><td>' + (can() && !o.isVoid ? '<input type="checkbox" class="otck" data-id="' + esc(o.id) + '" aria-label="Pilih"> ' : '') + esc(fmtDate(o.date)) + '</td><td>' + esc(fmtDateTime(o.createdAt)) + '</td><td>' + esc(o.employeeId) + '</td><td>' + esc(o.employeeName) + '</td><td>' + esc(o.department) + '</td><td>' + esc(o.startTime) + '</td><td>' + esc(o.endTime) + '</td><td class="num">' + o.durationHours + (o.requestedHours > o.durationHours ? '<br><span class="muted sm" title="Jam yang diinput pegawai melebihi batas; yang dihitung hanya batas maksimal">input ' + o.requestedHours + ' jam</span>' : '') + '</td><td class="wrapc">' + esc(o.description) + '</td><td>' + badge(o.status) + '</td><td class="wrapc sm">' + note + '</td><td>' + acts + '</td></tr>';
     }), 'Tidak ada data lembur pada filter ini.') + countNote(r.total);
+    otBulkSync();
   });
+}
+
+/* ---- Ceklis keputusan massal SPL ---- */
+function otNeedsDecision(o) { return !o.isVoid && (o.lateSpl || o.isDouble || o.splAiLevel === 'MERAH') && o.status !== 'DITERIMA' && o.status !== 'DITOLAK'; }
+function otBulkBar() {
+  return '<div class="card" id="otbar" style="position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px">' +
+    '<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="otall"> <span>Pilih semua yang tampil</span></label>' +
+    '<button class="btn ghost sm" data-act="otPickPending">Pilih yang menunggu keputusan</button>' +
+    '<b id="otcnt" style="margin-left:auto">0 dipilih</b>' +
+    '<button class="btn sm" style="background:var(--ok)" data-act="otBulkAccept" disabled>Terima</button>' +
+    '<button class="btn sm red" data-act="otBulkReject" disabled>Tolak</button>' +
+    '<button class="btn ghost sm" data-act="otBulkVoid" disabled>Batalkan</button></div>';
+}
+function otChecked() { return [].slice.call(document.querySelectorAll('#ol .otck:checked')).map(function (c) { return c.getAttribute('data-id'); }); }
+function otRow(id) { return (OT.rows || []).filter(function (o) { return o.id === id; })[0]; }
+function otBulkSync() {
+  var n = otChecked().length, c = document.getElementById('otcnt'); if (!c) return;
+  c.textContent = n + ' dipilih';
+  [].forEach.call(document.querySelectorAll('#otbar [data-act^=otBulk]'), function (b) { b.disabled = !n; });
+}
+function otVisibleBoxes() { return [].slice.call(document.querySelectorAll('#ol .otck')).filter(function (c) { var tr = c.closest('tr'); return tr && tr.style.display !== 'none'; }); }
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t || !t.closest || !t.closest('#ol, #otbar')) return;
+  if (t.id === 'otall') otVisibleBoxes().forEach(function (c) { c.checked = t.checked; });
+  otBulkSync();
+});
+function otBulkRun(decision, title, text, needReason, okLabel) {
+  var ids = otChecked();
+  if (decision !== 'BATAL') {
+    var elig = ids.filter(function (id) { var o = otRow(id); return o && (o.lateSpl || o.isDouble || o.splAiLevel === 'MERAH') && !o.isVoid; });
+    if (!elig.length) return toast('Tidak ada data terpilih yang menunggu keputusan (hanya SPL terlambat / double / tidak sesuai).', 'err');
+    if (elig.length < ids.length) text += ' (' + (ids.length - elig.length) + ' data terpilih dilewati karena bukan SPL yang perlu keputusan.)';
+    ids = elig;
+  }
+  modal({ title: title + ' (' + ids.length + ' data)', submit: okLabel, cancel: 'Batal', danger: needReason,
+    body: '<div class="note' + (needReason ? '' : ' o') + '">' + esc(text) + '</div><div class="fg"><label>' + (needReason ? 'Alasan (wajib)' : 'Catatan (opsional)') + '</label><input class="in" name="note"' + (needReason ? ' required' : '') + '></div>',
+    onSubmit: function (f) {
+      var parts = [], res = { done: 0, failed: [] };
+      for (var i = 0; i < ids.length; i += 50) parts.push(ids.slice(i, i + 50));
+      return parts.reduce(function (pr, pt) {
+        return pr.then(function () { return call('overtimeBulk', { ids: pt, decision: decision, note: f.note }).then(function (r) { res.done += r.done; res.failed = res.failed.concat(r.failed); res.msg = r.message; }); });
+      }, Promise.resolve()).then(function () {
+        toast(res.done + ' data diproses' + (res.failed.length ? ', ' + res.failed.length + ' dilewati.' : '.'), res.done ? 'ok' : 'err');
+        loadOt();
+      });
+    } });
 }
 
 /* ---- Laporan ---- */
@@ -2263,6 +2310,10 @@ var ACT = {
   goPending: function () { OT.status = 'MENUNGGU'; OT.startDate = (new Date().getFullYear() - 1) + '-01-01'; OT.endDate = monthBounds()[1]; OT.page = 1; go('ot'); },
   tierAdd: function (d) { var a = TIERS[d.k], last = a[a.length - 1]; a.push({ from: last.to, to: last.to + 1, mult: last.mult }); renderTiers(); },
   tierDel: function (d) { TIERS[d.k].splice(Number(d.i), 1); renderTiers(); },
+  otPickPending: function () { [].forEach.call(document.querySelectorAll('#ol .otck'), function (c) { var o = otRow(c.getAttribute('data-id')); c.checked = !!o && otNeedsDecision(o); }); var a = document.getElementById('otall'); if (a) a.checked = false; otBulkSync(); },
+  otBulkAccept: function () { otBulkRun('DITERIMA', 'Terima SPL', 'Lembur terpilih akan dihitung di gaji.', false, 'Terima semua'); },
+  otBulkReject: function () { otBulkRun('DITOLAK', 'Tolak SPL', 'Lembur terpilih tidak akan dihitung di gaji.', true, 'Tolak semua'); },
+  otBulkVoid: function () { otBulkRun('BATAL', 'Batalkan Lembur', 'Data lembur terpilih ditandai DIBATALKAN (tidak dihitung di gaji, tetap tercatat).', true, 'Batalkan semua'); },
   otAccept: function (d) { modal({ title: 'Terima SPL Terlambat', submit: 'Terima', body: '<div class="note o">Lembur ini akan <b>dihitung</b> di gaji.</div><div class="fg"><label>Catatan (opsional)</label><input class="in" name="note"></div>', onSubmit: function (f) { return call('overtimeDecide', { id: d.id, decision: 'DITERIMA', note: f.note }).then(function (r) { toast(r.message, 'ok'); loadOt(); }); } }); },
   otReject: function (d) { confirmReason('Tolak SPL Terlambat', 'Lembur ini tidak akan dihitung di gaji. Tuliskan alasan penolakan.', function (f) { return call('overtimeDecide', { id: d.id, decision: 'DITOLAK', note: f.reason }).then(function (r) { toast(r.message, 'ok'); loadOt(); }); }, true); },
   otCancelMine: function (d) { confirmReason('Batalkan Input Lembur', 'Input lembur ini akan dibatalkan dan dihapus dari riwayat Anda. Pembatalan tidak bisa diurungkan; untuk lembur yang benar, input ulang.', function () { return call('overtimeCancel', { id: d.id }).then(function (r) { toast(r.message, 'ok'); loadHist(); }); }); },
