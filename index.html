@@ -2165,17 +2165,16 @@ function otrModal() {
     title: 'Laporan Lembur (untuk tagihan ke SDM)', submit: 'Unduh Excel', cancel: 'Tutup',
     body: '<div class="note o">Periode <b>' + esc(fmtDate(pr.periodStart)) + ' s.d. ' + esc(fmtDate(pr.periodEnd)) + '</b> (ikut kolom Periode di halaman Payroll). Hanya lembur yang sah (sama seperti yang dihitung payroll): tidak dibatalkan, dan SPL terlambat/double/tidak sesuai hanya jika sudah diterima Admin.</div>' +
       '<p class="muted">File berisi 3 sheet: <b>Rekap</b> (jam per hari per karyawan + Grand Total), <b>Rincian</b> (tiap lembur: tanggal, jam mulai–selesai, uraian) dan <b>Tagihan</b> (JAM × NILAI = NOMINAL, lalu TOTAL dibatasi plafon).</p>' +
-      '<div class="grid g2"><div class="fg"><label>Nilai per jam (Rp) — sheet Tagihan</label><input class="in" name="rate" inputmode="numeric" value="' + esc(otrGet('rate', '20184')) + '"></div>' +
-      '<div class="fg"><label>Plafon TOTAL per orang (Rp, kosongkan jika tanpa batas)</label><input class="in" name="cap" inputmode="numeric" value="' + esc(otrGet('cap', '2000000')) + '"></div></div>',
+      '<div class="note">Kolom <b>NILAI per jam</b> diisi otomatis per karyawan = (gaji pokok + tunjangan tetap) ÷ pembagi jam lembur (Pengaturan), sama dengan yang dipakai payroll. Jadi tiap orang bisa beda nilainya.</div>' +
+      '<div class="fg"><label>Plafon TOTAL per orang (Rp, kosongkan jika tanpa batas)</label><input class="in" name="cap" inputmode="numeric" value="' + esc(otrGet('cap', '2000000')) + '"></div>',
     onSubmit: function (f) {
-      var rate = Number(String(f.rate || '').replace(/[^\d.]/g, '')) || 0, cap = Number(String(f.cap || '').replace(/[^\d.]/g, '')) || 0;
-      if (!rate) throw new Error('Nilai per jam wajib diisi.');
-      otrSet('rate', rate); otrSet('cap', cap || '');
-      return Promise.all([call('overtimeReport', pr), loadXlsx()]).then(function (a) { return otrBuild(a[0], a[1], rate, cap); });
+      var cap = Number(String(f.cap || '').replace(/[^\d.]/g, '')) || 0;
+      otrSet('cap', cap || '');
+      return Promise.all([call('overtimeReport', pr), loadXlsx()]).then(function (a) { return otrBuild(a[0], a[1], cap); });
     }
   });
 }
-function otrBuild(r, X, rate, cap) {
+function otrBuild(r, X, cap) {
   if (!r.rows.length) throw new Error('Tidak ada lembur sah pada periode ini.');
   var lab = function (d) { return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); };
   var wb = X.utils.book_new(), n = r.dates.length;
@@ -2193,10 +2192,10 @@ function otrBuild(r, X, rate, cap) {
   X.utils.book_append_sheet(wb, w2, 'Rincian');
   // 3) Tagihan (rumus Excel seperti file Anda: NOMINAL = ROUND(JAM*NILAI;0), TOTAL = dibatasi plafon)
   var tg = [['NO', 'NIK', 'NAMA', 'UNIT KERJA', 'JAM', 'NILAI', 'NOMINAL', 'TOTAL']];
-  r.rows.forEach(function (x, i) { tg.push([i + 1, x.employeeId, String(x.name).toUpperCase(), String(x.unit || '').toUpperCase(), x.total, rate, null, null]); });
+  r.rows.forEach(function (x, i) { tg.push([i + 1, x.employeeId, String(x.name).toUpperCase(), String(x.unit || '').toUpperCase(), x.total, x.rate || 0, null, null]); });
   var w3 = X.utils.aoa_to_sheet(tg);
   r.rows.forEach(function (x, i) {
-    var row = i + 2, nom = Math.round(x.total * rate);
+    var row = i + 2, nom = Math.round(x.total * (x.rate || 0));
     w3['G' + row] = { t: 'n', f: 'ROUND(E' + row + '*F' + row + ',0)', v: nom, z: '#,##0' };
     w3['H' + row] = { t: 'n', f: cap ? 'MIN(G' + row + ',' + cap + ')' : 'G' + row, v: cap ? Math.min(nom, cap) : nom, z: '#,##0' };
     w3['F' + row].z = '#,##0';
@@ -2204,7 +2203,7 @@ function otrBuild(r, X, rate, cap) {
   var last = r.rows.length + 1, gt = last + 1;
   w3['D' + gt] = { t: 's', v: 'TOTAL' };
   w3['E' + gt] = { t: 'n', f: 'SUM(E2:E' + last + ')', v: Math.round(r.rows.reduce(function (s, x) { return s + x.total; }, 0) * 100) / 100 };
-  var sn = 0, st = 0; r.rows.forEach(function (x) { var nm = Math.round(x.total * rate); sn += nm; st += cap ? Math.min(nm, cap) : nm; });
+  var sn = 0, st = 0; r.rows.forEach(function (x) { var nm = Math.round(x.total * (x.rate || 0)); sn += nm; st += cap ? Math.min(nm, cap) : nm; });
   w3['G' + gt] = { t: 'n', f: 'SUM(G2:G' + last + ')', v: sn, z: '#,##0' };
   w3['H' + gt] = { t: 'n', f: 'SUM(H2:H' + last + ')', v: st, z: '#,##0' };
   w3['!ref'] = 'A1:H' + gt; w3['!cols'] = [{ wch: 5 }, { wch: 14 }, { wch: 30 }, { wch: 18 }, { wch: 8 }, { wch: 10 }, { wch: 14 }, { wch: 14 }];
