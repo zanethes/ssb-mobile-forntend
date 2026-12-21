@@ -1861,7 +1861,7 @@ PA.pay = function () {
     $('#content').innerHTML = head('Payroll') + (PAY.payDate ? '<div class="note">Periode default menampilkan gaji yang akan dibayarkan pada <b>' + esc(fmtDate(PAY.payDate)) + '</b>. Setelah tanggal itu lewat, otomatis pindah ke periode berikutnya (tagihan koperasi mulai kosong lagi).</div>' : '') +
       '<div class="note w"><b>Rumus potongan.</b> BPJS JHT & JP = % dari Jumlah Penghasilan (gaji pokok + tunjangan tetap). Simpanan Wajib dan Iuran/Lainnya = nominal tetap (Pengaturan). Tagihan Waserda & Pinjaman = hasil impor koperasi periode ini. <b>Tidak Hadir</b> = hanya hari yang tercatat Izin/Sakit (gaji pokok ÷ hari kerja). <b>Telat / Tidak Absen</b> = % gaji pokok per hari: telat, lupa absen, lewat jam/tidak absen sama sekali (angka di Pengaturan); hari yang dicatat izin menggantikan potongan ini; hari DL tidak dipotong. Upah lembur = jam setara × (Gaji Pokok + Tunjangan) ÷ pembagi; SPL bermasalah baru dihitung setelah diterima Admin. Review oleh HR/Keuangan sebelum dipakai membayar.</div>' +
       '<div class="filters"><div><label>Periode Mulai</label><input class="in" type="date" id="p1" value="' + PAY.start + '"></div><div><label>Periode Akhir</label><input class="in" type="date" id="p2" value="' + PAY.end + '"></div>' +
-      '<button class="btn ghost" data-act="payPrev">Pratinjau</button><button class="btn ghost" data-act="paySaved">Lihat Tersimpan</button><button class="btn or" data-act="payGen">Generate & Simpan</button><button class="btn ghost" data-act="kopOpen">Tagihan Koperasi</button><button class="btn ghost" data-act="payAdj">Tunjangan / Potongan Manual</button><button class="btn ghost" data-act="payCsv">⬇ CSV</button><button class="btn ghost" data-act="slipAll">⬇ Slip PDF (semua)</button></div><div id="pl"><div class="card muted" style="text-align:center">Tekan "Pratinjau" untuk menghitung.</div></div>';
+      '<button class="btn ghost" data-act="payPrev">Pratinjau</button><button class="btn ghost" data-act="paySaved">Lihat Tersimpan</button><button class="btn or" data-act="payGen">Generate & Simpan</button><button class="btn ghost" data-act="kopOpen">Tagihan Koperasi</button><button class="btn ghost" data-act="payAdj">Tunjangan / Potongan Manual</button><button class="btn ghost" data-act="payCsv">⬇ CSV</button><button class="btn ghost" data-act="otReport">⬇ Laporan Lembur (Excel)</button><button class="btn ghost" data-act="slipAll">⬇ Slip PDF (semua)</button></div><div id="pl"><div class="card muted" style="text-align:center">Tekan "Pratinjau" untuk menghitung.</div></div>';
     ['p1', 'p2'].forEach(function (i) { $('#' + i).onchange = function () { PAY.start = $('#p1').value; PAY.end = $('#p2').value; }; });
   });
 };
@@ -2156,8 +2156,64 @@ function loadAud() {
   });
 }
 
+/* ---- Laporan Lembur untuk tagihan ke SDM kantor (Excel: Rekap per hari, Rincian, Tagihan) ---- */
+function otrGet(k, d) { try { var v = localStorage.getItem('ssb_otr_' + k); return v === null ? d : v; } catch (e) { return d; } }
+function otrSet(k, v) { try { localStorage.setItem('ssb_otr_' + k, v); } catch (e) {} }
+function otrModal() {
+  var pr = payParams();
+  modal({
+    title: 'Laporan Lembur (untuk tagihan ke SDM)', submit: 'Unduh Excel', cancel: 'Tutup',
+    body: '<div class="note o">Periode <b>' + esc(fmtDate(pr.periodStart)) + ' s.d. ' + esc(fmtDate(pr.periodEnd)) + '</b> (ikut kolom Periode di halaman Payroll). Hanya lembur yang sah (sama seperti yang dihitung payroll): tidak dibatalkan, dan SPL terlambat/double/tidak sesuai hanya jika sudah diterima Admin.</div>' +
+      '<p class="muted">File berisi 3 sheet: <b>Rekap</b> (jam per hari per karyawan + Grand Total), <b>Rincian</b> (tiap lembur: tanggal, jam mulai–selesai, uraian) dan <b>Tagihan</b> (JAM × NILAI = NOMINAL, lalu TOTAL dibatasi plafon).</p>' +
+      '<div class="grid g2"><div class="fg"><label>Nilai per jam (Rp) — sheet Tagihan</label><input class="in" name="rate" inputmode="numeric" value="' + esc(otrGet('rate', '20184')) + '"></div>' +
+      '<div class="fg"><label>Plafon TOTAL per orang (Rp, kosongkan jika tanpa batas)</label><input class="in" name="cap" inputmode="numeric" value="' + esc(otrGet('cap', '2000000')) + '"></div></div>',
+    onSubmit: function (f) {
+      var rate = Number(String(f.rate || '').replace(/[^\d.]/g, '')) || 0, cap = Number(String(f.cap || '').replace(/[^\d.]/g, '')) || 0;
+      if (!rate) throw new Error('Nilai per jam wajib diisi.');
+      otrSet('rate', rate); otrSet('cap', cap || '');
+      return Promise.all([call('overtimeReport', pr), loadXlsx()]).then(function (a) { return otrBuild(a[0], a[1], rate, cap); });
+    }
+  });
+}
+function otrBuild(r, X, rate, cap) {
+  if (!r.rows.length) throw new Error('Tidak ada lembur sah pada periode ini.');
+  var lab = function (d) { return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); };
+  var wb = X.utils.book_new(), n = r.dates.length;
+  // 1) Rekap
+  var rk = [['NIK KTP', 'NIK', 'NAMA'].concat(r.dates.map(lab), ['Grand Total'])];
+  r.rows.forEach(function (x) { rk.push([x.nik || '', x.employeeId, x.name].concat(r.dates.map(function (d) { return x.days[d] || null; }), [x.total])); });
+  var tot = ['', '', 'TOTAL'].concat(r.dates.map(function (d) { var s = 0; r.rows.forEach(function (x) { s += x.days[d] || 0; }); return s ? Math.round(s * 100) / 100 : null; }), [Math.round(r.rows.reduce(function (s, x) { return s + x.total; }, 0) * 100) / 100]);
+  rk.push(tot);
+  var w1 = X.utils.aoa_to_sheet(rk); w1['!cols'] = [{ wch: 18 }, { wch: 14 }, { wch: 30 }].concat(r.dates.map(function () { return { wch: 5 }; }), [{ wch: 11 }]); w1['!freeze'] = { xSplit: 3, ySplit: 1 };
+  X.utils.book_append_sheet(wb, w1, 'Rekap');
+  // 2) Rincian
+  var dt = [['Tanggal', 'NIK', 'NAMA', 'UNIT KERJA', 'Mulai', 'Selesai', 'Jam', 'Uraian', 'Status']];
+  r.detail.forEach(function (d) { dt.push([d.date, d.employeeId, d.name, d.unit, d.startTime, d.endTime, d.hours, d.description, d.status]); });
+  var w2 = X.utils.aoa_to_sheet(dt); w2['!cols'] = [{ wch: 11 }, { wch: 14 }, { wch: 30 }, { wch: 18 }, { wch: 7 }, { wch: 7 }, { wch: 6 }, { wch: 40 }, { wch: 12 }];
+  X.utils.book_append_sheet(wb, w2, 'Rincian');
+  // 3) Tagihan (rumus Excel seperti file Anda: NOMINAL = ROUND(JAM*NILAI;0), TOTAL = dibatasi plafon)
+  var tg = [['NO', 'NIK', 'NAMA', 'UNIT KERJA', 'JAM', 'NILAI', 'NOMINAL', 'TOTAL']];
+  r.rows.forEach(function (x, i) { tg.push([i + 1, x.employeeId, String(x.name).toUpperCase(), String(x.unit || '').toUpperCase(), x.total, rate, null, null]); });
+  var w3 = X.utils.aoa_to_sheet(tg);
+  r.rows.forEach(function (x, i) {
+    var row = i + 2, nom = Math.round(x.total * rate);
+    w3['G' + row] = { t: 'n', f: 'ROUND(E' + row + '*F' + row + ',0)', v: nom, z: '#,##0' };
+    w3['H' + row] = { t: 'n', f: cap ? 'MIN(G' + row + ',' + cap + ')' : 'G' + row, v: cap ? Math.min(nom, cap) : nom, z: '#,##0' };
+    w3['F' + row].z = '#,##0';
+  });
+  var last = r.rows.length + 1, gt = last + 1;
+  w3['D' + gt] = { t: 's', v: 'TOTAL' };
+  w3['E' + gt] = { t: 'n', f: 'SUM(E2:E' + last + ')', v: Math.round(r.rows.reduce(function (s, x) { return s + x.total; }, 0) * 100) / 100 };
+  var sn = 0, st = 0; r.rows.forEach(function (x) { var nm = Math.round(x.total * rate); sn += nm; st += cap ? Math.min(nm, cap) : nm; });
+  w3['G' + gt] = { t: 'n', f: 'SUM(G2:G' + last + ')', v: sn, z: '#,##0' };
+  w3['H' + gt] = { t: 'n', f: 'SUM(H2:H' + last + ')', v: st, z: '#,##0' };
+  w3['!ref'] = 'A1:H' + gt; w3['!cols'] = [{ wch: 5 }, { wch: 14 }, { wch: 30 }, { wch: 18 }, { wch: 8 }, { wch: 10 }, { wch: 14 }, { wch: 14 }];
+  X.utils.book_append_sheet(wb, w3, 'Tagihan');
+  X.writeFile(wb, 'Lembur-SSB-' + r.period.periodStart + '_sd_' + r.period.periodEnd + '.xlsx');
+  toast('Laporan lembur diunduh (' + r.rows.length + ' karyawan).', 'ok');
+}
+
 /* ---- Backup & Restore (format xlsx = template: 1 sheet per tabel, baris 1 = nama kolom) ---- */
-function loadXlsx() { return loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', function () { return window.XLSX; }, 'Pembaca Excel tidak dapat dimuat. Periksa koneksi internet.'); }
 var BK = { info: null, parsed: null, busy: false };
 function bkDate() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()); }
 function bkProg(t) { var e = document.getElementById('bkprog'); if (e) e.textContent = t || ''; }
@@ -2380,6 +2436,7 @@ var ACT = {
   gradeNew: function () { gradeForm(null); },
   gradeEdit: function (d) { gradeForm(S.grades.filter(function (g) { return g.id === d.id; })[0]); },
   gradeDel: function (d) { confirmReason('Hapus Grade', 'Hapus grade gaji ini?', function () { return call('gradeDelete', { id: d.id }).then(function (r) { toast(r.message, 'ok'); PA.grade(); }); }); },
+  otReport: function () { otrModal(); },
   payPrev: function () { call('payrollPreview', payParams()).then(function (r) { showPay(r.rows, 'Pratinjau (belum disimpan)'); payWarn(r.rows); }).catch(function (e) { toast(e.message, 'err'); }); },
   paySaved: function () { call('payrollSaved', payParams()).then(function (r) { if (!r.rows.length) { $('#pl').innerHTML = '<div class="note w">Belum ada payroll tersimpan untuk periode ini.</div>'; PAY.rows = null; return; } showPay(r.rows, 'Payroll tersimpan'); }).catch(function (e) { toast(e.message, 'err'); }); },
   payGen: function () { confirmReason('Generate Payroll', 'Hitung dan simpan payroll semua karyawan aktif untuk periode ini? Data yang sudah ada pada periode yang sama akan ditimpa.' + (PAY.end >= new Date().toISOString().slice(0, 10) ? ' Perhatian: periode ini belum berakhir, hari yang belum lewat tidak dihitung tidak hadir.' : ''), function () { return call('payrollGenerate', payParams()).then(function (r) { toast(r.message, 'ok'); showPay(r.rows, 'Payroll tersimpan'); }); }); },
