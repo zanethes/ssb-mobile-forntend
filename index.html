@@ -629,7 +629,7 @@ var ADM_TABS = [['dash', 'Dashboard', 'chart'], ['emp', 'Data Karyawan', 'users'
 // can() = boleh MENGEDIT (Admin). Direktur hanya melihat; server tetap menolak aksi tulis.
 function can() { var p = (S.me && S.me.perms) || []; return p.indexOf('edit') >= 0; }
 var WRITE_ACTS = ['otBulkAccept', 'otBulkReject', 'otBulkVoid', 'locBulk', 'attManual', 'attFix', 'attVoid', 'lateWaive', 'splAiTest', 'otAccept', 'otReject', 'otVoid', 'empNew', 'empImport', 'empEdit', 'empToggle', 'empReset', 'locNew', 'locEdit', 'locDel', 'shiftToggle', 'shiftNew', 'shiftEdit', 'shiftDel', 'holNew', 'holDel', 'gradeNew', 'gradeEdit', 'gradeDel', 'payGen', 'payAdj', 'tierAdd', 'tierDel', 'staffNew', 'staffEdit', 'staffReset', 'staffToggle', 'leaveNew', 'leaveVoid', 'kopOpen', 'kopClear'];
-var WRITE_CALLS = ['overtimeBulk', 'locationBulkCoords', 'employeeSave', 'employeeToggle', 'employeeReset', 'employeeImport', 'attendanceCorrect', 'attendanceVoid', 'attendanceLateWaive', 'splAiTest', 'overtimeVoid', 'overtimeDecide', 'locationSave', 'locationDelete', 'shiftSave', 'shiftDelete', 'settingsSave', 'holidaySave', 'holidayDelete', 'gradeSave', 'gradeDelete', 'payrollGenerate', 'adjustmentSave', 'adjustmentDelete', 'staffSave', 'staffToggle', 'staffReset', 'leaveSave', 'leaveVoid', 'koperasiImport', 'koperasiClear'];
+var WRITE_CALLS = ['absenceSet', 'overtimeBulk', 'locationBulkCoords', 'employeeSave', 'employeeToggle', 'employeeReset', 'employeeImport', 'attendanceCorrect', 'attendanceVoid', 'attendanceLateWaive', 'splAiTest', 'overtimeVoid', 'overtimeDecide', 'locationSave', 'locationDelete', 'shiftSave', 'shiftDelete', 'settingsSave', 'holidaySave', 'holidayDelete', 'gradeSave', 'gradeDelete', 'payrollGenerate', 'adjustmentSave', 'adjustmentDelete', 'staffSave', 'staffToggle', 'staffReset', 'leaveSave', 'leaveVoid', 'koperasiImport', 'koperasiClear'];
 function applyReadOnlyMode() {
   var ro = S.me && S.me.role !== 'EMPLOYEE' && !can();
   document.body.classList.toggle('ro', !!ro);
@@ -1786,8 +1786,8 @@ var LV = { startDate: '', endDate: '', workLocationId: 'ALL', status: 'ALL', sea
 PA.leave = function () {
   return needMeta().then(function (m) {
     if (!LV.startDate) { var b = monthBounds(); LV.startDate = b[0]; LV.endDate = b[1]; }
-    $('#content').innerHTML = head('Izin / Sakit', '<button class="btn or" data-act="leaveNew">+ Catat Izin</button>') +
-      '<div class="note">Tidak ada jatah cuti. Izin/sakit/tidak masuk hanya dicatat beserta alasannya; hari tersebut <b>tetap dipotong gaji pokok per hari kerja</b> pada payroll.</div>' +
+    $('#content').innerHTML = head('Izin / Sakit') +
+      '<div class="note">Daftar izin/sakit/DL yang diajukan karyawan lewat aplikasi. Untuk <b>mencatat izin manual</b>, ubah angka <b>Hari Izin</b> langsung di menu <b>Payroll</b>. Hari izin dipotong gaji pokok per hari kerja.</div>' +
       '<div class="filters"><div><label>Dari</label><input class="in" type="date" id="l1" value="' + LV.startDate + '"></div><div><label>Sampai</label><input class="in" type="date" id="l2" value="' + LV.endDate + '"></div>' +
       '<div><label>Unit Kerja</label><select class="in" id="l3">' + opts(m.locations.map(function (l) { return { v: l.id, l: l.name }; }), LV.workLocationId, 'Semua') + '</select></div>' +
       '<div><label>Jenis</label><select class="in" id="l4">' + opts([{ v: 'IZIN', l: 'Izin' }, { v: 'SAKIT', l: 'Sakit' }, { v: 'LAINNYA', l: 'Tidak masuk (lainnya)' }, { v: 'DL', l: 'Dinas Luar (DL)' }, { v: 'VOID', l: 'Void' }], LV.status, 'Semua') + '</select></div>' +
@@ -1806,21 +1806,6 @@ function loadLeave() {
     }), 'Tidak ada izin pada filter ini.') + countNote(r.total);
   });
 }
-function leaveForm() {
-  call('employeeList', { all: true, status: 'AKTIF' }).then(function (r) {
-    var t = todayWib();
-    modal({
-      title: 'Catat Izin / Sakit', submit: 'Simpan',
-      body: '<div class="fg"><label>Karyawan *</label><select class="in" name="employeeId" required><option value="">- Pilih karyawan -</option>' + r.rows.map(function (e) { return '<option value="' + esc(e.employeeId) + '">' + esc(e.employeeId + ' · ' + e.name) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="fg"><label>Jenis *</label><select class="in" name="type">' + opts(LVT.map(function (x) { return { v: x[0], l: x[1] }; }), 'IZIN') + '</select></div>' +
-        '<div class="grid g2"><div class="fg"><label>Dari *</label><input class="in" type="date" name="dateFrom" value="' + t + '" required></div><div class="fg"><label>Sampai *</label><input class="in" type="date" name="dateTo" value="' + t + '" required></div></div>' +
-        '<div class="fg"><label>Alasan *</label><textarea class="in" name="reason" rows="3" maxlength="300" required></textarea></div>' +
-        '<div class="note w">Hari kerja pada rentang ini tetap dihitung tidak masuk (gaji pokok dipotong per hari kerja).</div>',
-      onSubmit: function (d) { return call('leaveSave', d).then(function (x) { toast(x.message, 'ok'); loadLeave(); }); }
-    });
-  }).catch(function (e) { toast(e.message, 'err'); });
-}
-
 PA.hol = function () {
   return call('holidayList', { year: HOL.y }).then(function (list) {
     $('#content').innerHTML = head('Hari Libur / Tanggal Merah', '<select class="in" id="hy2" style="width:auto">' + yearOpts(HOL.y) + '</select><button class="btn or" data-act="holNew">+ Tambah</button>') +
@@ -1859,12 +1844,34 @@ PA.pay = function () {
   return p.then(function (per) {
     PAY.start = per.periodStart; PAY.end = per.periodEnd; if (per.payDate) PAY.payDate = per.payDate;
     $('#content').innerHTML = head('Payroll') + (PAY.payDate ? '<div class="note">Periode default menampilkan gaji yang akan dibayarkan pada <b>' + esc(fmtDate(PAY.payDate)) + '</b>. Setelah tanggal itu lewat, otomatis pindah ke periode berikutnya (tagihan koperasi mulai kosong lagi).</div>' : '') +
-      '<div class="note w"><b>Rumus potongan.</b> BPJS JHT & JP = % dari Jumlah Penghasilan (gaji pokok + tunjangan tetap). Simpanan Wajib dan Iuran/Lainnya = nominal tetap (Pengaturan). Tagihan Waserda & Pinjaman = hasil impor koperasi periode ini. <b>Tidak Hadir</b> = hanya hari yang tercatat Izin/Sakit (gaji pokok ÷ hari kerja). <b>Telat / Tidak Absen</b> = % gaji pokok per hari: telat, lupa absen, lewat jam/tidak absen sama sekali (angka di Pengaturan); hari yang dicatat izin menggantikan potongan ini; hari DL tidak dipotong. Upah lembur = jam setara × (Gaji Pokok + Tunjangan) ÷ pembagi; SPL bermasalah baru dihitung setelah diterima Admin. Review oleh HR/Keuangan sebelum dipakai membayar.</div>' +
+      '<div class="note w"><b>Rumus potongan.</b> BPJS JHT & JP = % dari Jumlah Penghasilan (gaji pokok + tunjangan tetap). Simpanan Wajib dan Iuran/Lainnya = nominal tetap (Pengaturan). Tagihan Waserda & Pinjaman = hasil impor koperasi periode ini. <b>Tidak Hadir</b> = hanya hari yang tercatat Izin/Sakit (gaji pokok ÷ hari kerja). <b>Telat / Tidak Absen</b> = % gaji pokok per hari: telat, lupa absen, lewat jam/tidak absen sama sekali (angka di Pengaturan); hari yang dicatat izin menggantikan potongan ini; hari DL tidak dipotong. <b>Kolom Hari Izin bisa diedit langsung (kotak angka).</b> Upah lembur (maks. sesuai Pengaturan, bawaan Rp 2.000.000) = jam setara × (Gaji Pokok + Tunjangan) ÷ pembagi; SPL bermasalah baru dihitung setelah diterima Admin. Review oleh HR/Keuangan sebelum dipakai membayar.</div>' +
       '<div class="filters"><div><label>Periode Mulai</label><input class="in" type="date" id="p1" value="' + PAY.start + '"></div><div><label>Periode Akhir</label><input class="in" type="date" id="p2" value="' + PAY.end + '"></div>' +
       '<button class="btn ghost" data-act="payPrev">Pratinjau</button><button class="btn ghost" data-act="paySaved">Lihat Tersimpan</button><button class="btn or" data-act="payGen">Generate & Simpan</button><button class="btn ghost" data-act="kopOpen">Tagihan Koperasi</button><button class="btn ghost" data-act="payAdj">Tunjangan / Potongan Manual</button><button class="btn ghost" data-act="payCsv">⬇ CSV</button><button class="btn ghost" data-act="otReport">⬇ Laporan Lembur (Excel)</button><button class="btn ghost" data-act="slipAll">⬇ Slip PDF (semua)</button></div><div id="pl"><div class="card muted" style="text-align:center">Tekan "Pratinjau" untuk menghitung.</div></div>';
     ['p1', 'p2'].forEach(function (i) { $('#' + i).onchange = function () { PAY.start = $('#p1').value; PAY.end = $('#p2').value; }; });
   });
 };
+/* Hari Izin bisa diedit langsung di tabel Payroll (Admin). Kosongkan = kembali otomatis. */
+function izinCell(r) {
+  if (!can()) return '<td class="num">' + (r.absentDays || '-') + '</td>';
+  var ov = !!r.absentOverride, v = r.absentDays || 0;
+  return '<td class="num" style="white-space:nowrap"><span style="position:absolute;opacity:0;width:0;height:0;overflow:hidden">' + (v || '-') + '</span>' +
+    '<input type="number" class="in izin-in" min="0" max="31" step="0.5" inputmode="decimal" style="width:64px;padding:4px 6px;text-align:right' + (ov ? ';background:#FFF4D6;border-color:#E0A800' : '') + '" value="' + (v || '') + '" placeholder="0" data-id="' + esc(r.employeeId) + '" data-auto="' + (r.absentDaysAuto === undefined ? v : r.absentDaysAuto) + '" data-ov="' + (ov ? 1 : 0) + '" title="' + (ov ? 'Diubah manual (otomatis: ' + (r.absentDaysAuto || 0) + '). Kosongkan untuk kembali otomatis.' : 'Otomatis dari izin karyawan. Ketik angka untuk mengubah.') + '"></td>';
+}
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t || !t.classList || !t.classList.contains('izin-in')) return;
+  var raw = String(t.value).trim(), auto = Number(t.getAttribute('data-auto')), isOv = t.getAttribute('data-ov') === '1';
+  if (raw !== '' && (isNaN(Number(raw)) || Number(raw) < 0 || Number(raw) > 31)) { toast('Hari izin harus 0–31.', 'err'); t.value = ''; return; }
+  var days = raw === '' || (Number(raw) === auto && !isOv) ? '' : raw;   // sama dengan otomatis -> tidak perlu override
+  var pr = payParams(), tw = document.querySelector('#pl .tw'), sx = tw ? tw.scrollLeft : 0, sy = window.scrollY;
+  t.disabled = true;
+  call('absenceSet', { periodStart: pr.periodStart, periodEnd: pr.periodEnd, employeeId: t.getAttribute('data-id'), days: days }).then(function (x) {
+    return call('payrollPreview', pr).then(function (r) {
+      showPay(r.rows, 'Pratinjau (belum disimpan) — hari izin diubah, klik Generate & Simpan untuk menyimpan ke payroll');
+      var tw2 = document.querySelector('#pl .tw'); if (tw2) tw2.scrollLeft = sx; window.scrollTo(0, sy);
+      toast(x.message, 'ok');
+    });
+  }).catch(function (er) { toast(er.message, 'err'); t.disabled = false; });
+});
 function payWarn(rows) {
     var z = (rows || []).filter(function (x) { return x.salaryNote; });
     if (!z.length) return;
@@ -1881,9 +1888,9 @@ function showPay(rows, label) {
     table(['ID', 'Nama', 'Jabatan', '#Gaji Pokok', '#Tunjangan', '#Jam Lembur', '#Upah Lembur', '#Manual +', '#Bruto', '#BPJS JHT', '#BPJS JP', '#Simp. Wajib', '#Waserda', '#Pinjaman', '#Hari Izin', '#Pot. Izin', '#Telat / Tdk Absen', '#Iuran / Lain', '#Potongan', '#Bersih', ''], rows.map(function (r, i) {
       var legacy = r.jhtDeduction === undefined || r.jhtDeduction === null;
       var c = function (v) { return '<td class="num">' + (legacy ? '-' : (v ? fmtNum(v) : '-')) + '</td>'; };
-      return '<tr><td>' + esc(r.employeeId) + '</td><td>' + esc(r.employeeName) + '</td><td>' + esc(r.position) + '</td><td class="num">' + fmtNum(r.basicSalary) + '</td><td class="num">' + fmtNum(r.fixedAllowance) + '</td><td class="num">' + r.overtimeHours + '</td><td class="num">' + fmtNum(r.overtimePay) + '</td><td class="num">' + fmtNum(r.manualAllowanceTotal) + '</td><td class="num">' + fmtNum(r.grossPay) + '</td>' +
+      return '<tr><td>' + esc(r.employeeId) + '</td><td>' + esc(r.employeeName) + '</td><td>' + esc(r.position) + '</td><td class="num">' + fmtNum(r.basicSalary) + '</td><td class="num">' + fmtNum(r.fixedAllowance) + '</td><td class="num">' + r.overtimeHours + '</td><td class="num"' + (r.overtimeCapped ? ' style="background:#FFF4D6;font-weight:700" title="Kena batas maksimal upah lembur (seharusnya ' + fmtNum(r.overtimePayRaw) + ')"' : '') + '>' + fmtNum(r.overtimePay) + '</td><td class="num">' + fmtNum(r.manualAllowanceTotal) + '</td><td class="num">' + fmtNum(r.grossPay) + '</td>' +
         (legacy ? '<td class="num" colspan="2" title="Payroll lama: BPJS gabungan">' + fmtNum((r.bpjsKesehatan || 0) + (r.bpjsKetenagakerjaan || 0)) + '</td>' : c(r.jhtDeduction) + c(r.jpDeduction)) +
-        c(r.simpananWajib) + c(r.waserdaDeduction) + c(r.pinjamanDeduction) + '<td class="num">' + (r.absentDays || '-') + '</td><td class="num">' + (r.absenceDeduction ? fmtNum(r.absenceDeduction) : '-') + '</td>' + c(r.lateDeduction) + c(r.iuranLainnya) +
+        c(r.simpananWajib) + c(r.waserdaDeduction) + c(r.pinjamanDeduction) + izinCell(r) + '<td class="num">' + (r.absenceDeduction ? fmtNum(r.absenceDeduction) : '-') + '</td>' + c(r.lateDeduction) + c(r.iuranLainnya) +
         '<td class="num">' + fmtNum(r.totalDeduction) + '</td><td class="num"><b>' + fmtNum(r.netPay) + '</b></td><td><button class="btn ghost sm" data-act="slip" data-i="' + i + '">Slip</button></td></tr>';
     }));
 }
@@ -2118,7 +2125,7 @@ PA.set = function () {
       '<div class="note">Saat karyawan mengunggah SPL, sistem membaca <b>tanggal, hari, jam, nama, dan tanda tangan</b> lalu mencocokkannya dengan input. <b>Hijau</b> = sesuai (2 tanda tangan). <b>Kuning</b> = perlu dicek Admin. <b>Merah</b> = tidak sesuai, menunggu keputusan Admin (belum dihitung di gaji). <b>Tanpa tanda tangan sama sekali atau tidak terbaca = tidak bisa disimpan.</b> Hasil AI hanya peringatan; Admin yang memutuskan. Jika layanan AI gagal, SPL tetap tersimpan dan ditandai "belum diperiksa".<br>Kunci API Gemini <b>tidak diisi di sini</b>: simpan di Apps Script &gt; Project Settings &gt; Script properties dengan nama <code>GEMINI_API_KEY</code>. Catatan: gambar SPL dikirim ke Google (Gemini); pada paket gratis Google dapat memakai data tersebut untuk meningkatkan produknya.</div>' +
       '<div class="grid g2">' + sw('Baca SPL otomatis', 'splAiEnabled') + f('Model Gemini', 'splAiModel') + '</div>' +
       '<div style="margin-top:8px"><button class="btn ghost" type="button" data-act="splAiTest">Uji koneksi Gemini</button> <span class="muted sm">(simpan pengaturan dulu, lalu uji)</span></div></div>' +
-      '<div class="card"><h3 style="color:var(--navy);margin-bottom:10px">Payroll</h3><div class="grid g2">' + f('Tanggal mulai periode gajian (1-28)', 'payrollPeriodStartDay', 'number', 'min="1" max="28"') + f('Tanggal gajian dibayarkan (1-28)', 'payDay', 'number', 'min="1" max="28"') + f('BPJS Ketenagakerjaan JHT (% Jumlah Penghasilan)', 'bpjsJhtPercent', 'number', 'step="0.01" min="0" max="100"') + f('BPJS Ketenagakerjaan JP (% Jumlah Penghasilan)', 'bpjsJpPercent', 'number', 'step="0.01" min="0" max="100"') + f('Simpanan Wajib Koperasi (Rp per payroll)', 'simpananWajib', 'number', 'min="0"') + f('Iuran / Lainnya (Rp per payroll)', 'iuranLainnya', 'number', 'min="0"') + f('PPh21 sederhana (% bruto, 0 = nonaktif)', 'pph21Percent', 'number', 'step="0.01" min="0"') + '</div></div>' +
+      '<div class="card"><h3 style="color:var(--navy);margin-bottom:10px">Payroll</h3><div class="grid g2">' + f('Tanggal mulai periode gajian (1-28)', 'payrollPeriodStartDay', 'number', 'min="1" max="28"') + f('Tanggal gajian dibayarkan (1-28)', 'payDay', 'number', 'min="1" max="28"') + f('BPJS Ketenagakerjaan JHT (% Jumlah Penghasilan)', 'bpjsJhtPercent', 'number', 'step="0.01" min="0" max="100"') + f('BPJS Ketenagakerjaan JP (% Jumlah Penghasilan)', 'bpjsJpPercent', 'number', 'step="0.01" min="0" max="100"') + f('Simpanan Wajib Koperasi (Rp per payroll)', 'simpananWajib', 'number', 'min="0"') + f('Iuran / Lainnya (Rp per payroll)', 'iuranLainnya', 'number', 'min="0"') + f('Batas maksimal upah lembur per orang (Rp, 0 = tanpa batas)', 'overtimeMaxPay', 'number', 'min="0"') + f('PPh21 sederhana (% bruto, 0 = nonaktif)', 'pph21Percent', 'number', 'step="0.01" min="0"') + '</div></div>' +
       '<div><button class="btn or" type="submit">Simpan Pengaturan</button></div></form>';
     renderTiers();
     $('#otMode').onchange = function () { $('#tierBox').classList.toggle('hide', $('#otMode').value === 'FLAT'); };
@@ -2166,11 +2173,9 @@ function otrModal() {
     body: '<div class="note o">Periode <b>' + esc(fmtDate(pr.periodStart)) + ' s.d. ' + esc(fmtDate(pr.periodEnd)) + '</b> (ikut kolom Periode di halaman Payroll). Hanya lembur yang sah (sama seperti yang dihitung payroll): tidak dibatalkan, dan SPL terlambat/double/tidak sesuai hanya jika sudah diterima Admin.</div>' +
       '<p class="muted">File berisi 3 sheet: <b>Rekap</b> (jam per hari per karyawan + Grand Total), <b>Rincian</b> (tiap lembur: tanggal, jam mulai–selesai, uraian) dan <b>Tagihan</b> (JAM × NILAI = NOMINAL, lalu TOTAL dibatasi plafon).</p>' +
       '<div class="note">Kolom <b>NILAI per jam</b> diisi otomatis per karyawan = (gaji pokok + tunjangan tetap) ÷ pembagi jam lembur (Pengaturan), sama dengan yang dipakai payroll. Jadi tiap orang bisa beda nilainya.</div>' +
-      '<div class="fg"><label>Plafon TOTAL per orang (Rp, kosongkan jika tanpa batas)</label><input class="in" name="cap" inputmode="numeric" value="' + esc(otrGet('cap', '2000000')) + '"></div>',
+      '<div class="note">Plafon TOTAL per orang mengikuti <b>Batas maksimal upah lembur</b> di menu Pengaturan (saat ini dipakai di payroll juga; 0 = tanpa batas).</div>',
     onSubmit: function (f) {
-      var cap = Number(String(f.cap || '').replace(/[^\d.]/g, '')) || 0;
-      otrSet('cap', cap || '');
-      return Promise.all([call('overtimeReport', pr), loadXlsx()]).then(function (a) { return otrBuild(a[0], a[1], cap); });
+      return Promise.all([call('overtimeReport', pr), loadXlsx()]).then(function (a) { return otrBuild(a[0], a[1], a[0].cap || 0); });
     }
   });
 }
@@ -2403,7 +2408,6 @@ var ACT = {
   locNew: function () { locForm(null); },
   locEdit: function (d) { locForm(S.locs.filter(function (l) { return l.id === d.id; })[0]); },
   locDel: function (d) { confirmReason('Hapus Lokasi', 'Lokasi dihapus; karyawan di lokasi ini menjadi tanpa lokasi dan grade gaji lokasi ini ikut terhapus.', function () { return call('locationDelete', { id: d.id }).then(function (r) { toast(r.message, 'ok'); S.meta = null; PA.loc(); }); }); },
-  leaveNew: leaveForm,
   leaveVoid: function (d) { confirmReason('Void Izin', 'Catatan izin ini dibatalkan; hari tersebut kembali dihitung tidak masuk tanpa keterangan.', function (f) { return call('leaveVoid', { id: d.id, reason: f.reason }).then(function (r) { toast(r.message, 'ok'); loadLeave(); }); }, true); },
   leaveCancel: function (d) { call('leaveCancel', { id: d.id }).then(function (r) { toast(r.message, 'ok'); PE.leave(); }).catch(function (e) { toast(e.message, 'err'); }); },
   staffNew: function () { staffForm(null); },
